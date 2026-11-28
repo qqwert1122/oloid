@@ -1,3 +1,9 @@
+## 0.5.0
+
+* 바텀시트를 아래로 당길 때 닫기 진행 표시를 추가했다. 작성·편집, 확인, 안내 sheet가 진행률 원형 표시와 임계 도달 햅틱을 사용한다.
+* `OloidAiSparkleIcon` 벡터 심볼과 memoaid 검색 스타일의 `OloidAiBubble`, `OloidAiAnswerCard`를 추가했다.
+* `OloidIconSize.nav`를 18px에서 24px로 조정했다.
+
 ## 0.4.0
 
 * `showOloidBottomSheet`가 memoaid 상세·편집 sheet와 같은 상단 바를 기본으로 그린다: 왼쪽 원형 닫기, 가운데 제목(`title`), 오른쪽 원형 액션(`actions`). 끄려면 `showTopBar: false`. 기존 호출도 이제 닫기 버튼이 생긴다.

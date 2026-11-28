@@ -27,7 +27,7 @@ dependencies:
   oloid:
     git:
       url: https://github.com/qqwert1122/oloid.git
-      ref: v0.4.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
+      ref: v0.5.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
 ```
 
 Xcode Cloud와 GitHub Actions는 앱 저장소만 clone하므로 `path:` 의존성으로는 CI 빌드가 깨진다. CI에서 받을 수 있게 반드시 git 의존성으로 둔다.
@@ -103,7 +103,7 @@ Container(
 | 글자 | `OloidTypography` | largeTitle 34, title 28, subTitle 22, headline 17, body 15, bodyStrong 15/600, input 16, caption 13, captionStrong 13/600, tab 16, button 15 · `textTheme`(Material 역할 매핑) · 자간은 모두 0 |
 | radius | `OloidRadius` | xs 4, chip 6, control 8, card 12, button 16, sheet 20, pill 24, dialog 32 |
 | 간격 | `OloidSpacing` | s1 4 … s8 32, screen 16, row 16, sheet 24, indent 24, pageTitle, chip |
-| 아이콘 | `OloidIconSize` | metadata 12, row 16, nav 18, picker 24 |
+| 아이콘 | `OloidIconSize` | metadata 12, row 16, nav 24, picker 24 |
 | 모션 | `OloidMotion` | fast 250ms, standard 300ms, shimmer 1800ms, number 1000ms, toast 2s |
 | 그림자 | `OloidShadows` | floating(colors), dialog |
 
@@ -120,10 +120,14 @@ Container(
 | `OloidButton(label:, onPressed:, variant:, icon:, dense:)` | primary / tonal(옅은 브랜드색, 보조 액션) / secondary / destructive. `dense`는 패널 안 40px 높이 |
 | `OloidConfirmSheet.show(...)` → `bool?` | 삭제·수정 전 확인. 기본으로 아래로 당겨 닫기 지원 |
 | `OloidInfoSheet.show(...)` | 안내 + 확인 버튼. 기본으로 아래로 당겨 닫기 지원 |
-| `showOloidBottomSheet(context, title:, actions:, builder:, heightFactor: 0.7)` | 작성·편집·상세 sheet. 손잡이 아래 상단 바(왼쪽 닫기, 가운데 제목, 오른쪽 액션)가 기본. 상단 바가 필요 없으면 `showTopBar: false` |
+| `showOloidBottomSheet(context, title:, actions:, builder:, heightFactor: 0.7)` | 작성·편집·상세 sheet. 손잡이 아래 상단 바(왼쪽 닫기, 가운데 제목, 오른쪽 액션)가 기본. 당길 때 원형 진행 표시가 나오며 `enableDrag: false`로 당겨 닫기를 끈다. 상단 바가 필요 없으면 `showTopBar: false` |
 | `OloidSheetTopBar(title:, actions:)`, `OloidSheetButton(icon:, tooltip:, onPressed:)` | 상세·편집 sheet 상단 바와 그 안의 42px 회색 원형 버튼. sheet를 직접 그릴 때 쓴다 |
+| `OloidPullDownDismissSheetBody(child:, onDismiss:)` | 직접 만든 sheet 본문에 진행 표시가 있는 당겨 닫기를 붙인다 |
+| `OloidAiSparkleIcon(size:, color:, animated:)` | memoaid의 네 꼭짓점 AI 별 심볼. 벡터로 그리며 크기·색·애니메이션을 조절한다 |
 | `OloidFloatingBar(placeholder:, onTap:)` | 하단 입력/검색 진입점. `Positioned(left: 0, right: 0, bottom: 0)` 안에 둔다 |
 | `OloidAiCard(child:)`, `OloidAiDecoration.card/inset(context)` | AI 보조 surface 전용 |
+| `OloidAiAnswerCard(child:, iconSize:, animated:)` | memoaid 검색 답변처럼 AI 별 헤더와 본문을 담는 카드 |
+| `OloidAiBubble(label:, onTap:)` | memoaid 검색 제안어처럼 우측에 쌓아 보여주는 둥근 질문 말풍선 |
 | `OloidPhotoViewer.show(context, photos:, initialIndex:)` | 전체 화면 사진 보기. 핀치 확대, 여러 장 넘기기, 아래로 당겨 닫기 |
 | `OloidShimmerBorder(isActive:, child:)` | 홈 간단입력 등 포커스된 입력창의 강조 테두리 |
 | `OloidToast.success/error/warning/info(context, '저장했어요')` | 짧은 상태 메시지. SnackBar 대신 |
@@ -158,9 +162,23 @@ showOloidBottomSheet<void>(
 );
 ```
 
+AI 별 심볼은 크기와 색을 지정하거나 은은하게 움직이게 할 수 있다.
+
+```dart
+const OloidAiSparkleIcon(size: 20, animated: true);
+const OloidAiSparkleIcon(size: 20, color: Colors.indigo);
+
+OloidAiBubble(label: '작년에 자주 간 카페는 어디였지?', onTap: search);
+
+OloidAiAnswerCard(
+  margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+  child: Text('성수동의 카페를 자주 기록했어요.'),
+);
+```
+
 ### 바텀시트 당겨 닫기
 
-Oloid 작성·편집 sheet와 확인·안내 sheet는 모두 기본으로 아래로 당겨 닫을 수 있다. 상단 중앙의 40×4 drag handle은 시트의 모서리와 배경색에 맞추고, 실제 닫기 동작은 공통 Material sheet 동작을 사용한다. `enableDrag: false`로 당겨 닫기를 끌 수 있고, 바깥 영역 탭 닫기는 `isDismissible: false`로 따로 끌 수 있다.
+Oloid 작성·편집 sheet와 확인·안내 sheet는 기본으로 당겨 닫기를 제공한다. 당기는 동안 아래쪽 중앙의 원형 표시가 진행률에 맞춰 차고, 임계값에 닿으면 햅틱이 울린다. 놓으면 닫히며, 임계값에 못 미치면 표시가 사라지고 sheet가 열린 채로 남는다. 본문이 스크롤되면 최상단에서만 닫기 진행률이 오른다. `enableDrag: false`로 이 동작을 끄고, 바깥 영역 탭 닫기는 `isDismissible: false`로 따로 끌 수 있다.
 
 ```dart
 showOloidBottomSheet<void>(

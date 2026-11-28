@@ -61,7 +61,7 @@ abstract final class OloidSpacing {
 abstract final class OloidIconSize {
   static const double metadata = 12;
   static const double row = 16;
-  static const double nav = 18;
+  static const double nav = 24;
   static const double picker = 24;
 }
 

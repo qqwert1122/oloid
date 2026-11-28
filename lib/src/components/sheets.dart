@@ -5,6 +5,7 @@ import '../tokens/colors.dart';
 import '../tokens/tokens.dart';
 import '../tokens/typography.dart';
 import 'button.dart';
+import 'pull_down_dismiss.dart';
 
 /// sheet 상단 중앙의 drag handle.
 class OloidDragHandle extends StatelessWidget {
@@ -154,8 +155,8 @@ class OloidSheetTopBar extends StatelessWidget {
 ///
 /// [heightFactor]를 주면 화면 높이의 그 비율로 고정한다(입력 sheet는 0.7,
 /// 큰 상세 sheet는 0.9). 키보드가 올라오면 그만큼 위로 밀린다. 기본적으로
-/// 아래로 당겨 닫을 수 있으며, 바깥 영역 탭 닫기와 드래그 닫기는 각각
-/// [isDismissible], [enableDrag]로 제어한다.
+/// 아래로 당길 때 원형 진행 표시를 보여주며, 바깥 영역 탭 닫기와 당겨 닫기는
+/// 각각 [isDismissible], [enableDrag]로 제어한다.
 Future<T?> showOloidBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -173,7 +174,8 @@ Future<T?> showOloidBottomSheet<T>(
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
     isDismissible: isDismissible,
-    enableDrag: enableDrag,
+    // 진행 표시 없이 닫히는 기본 route drag 대신 시트 본문에서 처리한다.
+    enableDrag: false,
     showDragHandle: false,
     builder: (context) {
       final c = OloidColors.of(context);
@@ -193,6 +195,14 @@ Future<T?> showOloidBottomSheet<T>(
       );
       if (heightFactor != null) {
         body = SizedBox(height: media.size.height * heightFactor, child: body);
+      }
+      if (enableDrag) {
+        body = OloidPullDownDismissSheetBody(
+          onDismiss: () async {
+            await Navigator.of(context).maybePop();
+          },
+          child: body,
+        );
       }
       return Padding(
         padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
@@ -285,17 +295,28 @@ class OloidConfirmSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       isDismissible: isDismissible,
-      enableDrag: enableDrag,
+      enableDrag: false,
       showDragHandle: false,
-      builder: (_) => OloidConfirmSheet(
-        title: title,
-        content: content,
-        bullets: bullets,
-        confirmText: confirmText,
-        cancelText: cancelText,
-        destructive: destructive,
-        confirmColor: confirmColor,
-      ),
+      builder: (sheetContext) {
+        Widget sheet = OloidConfirmSheet(
+          title: title,
+          content: content,
+          bullets: bullets,
+          confirmText: confirmText,
+          cancelText: cancelText,
+          destructive: destructive,
+          confirmColor: confirmColor,
+        );
+        if (enableDrag) {
+          sheet = OloidPullDownDismissSheetBody(
+            onDismiss: () async {
+              await Navigator.of(sheetContext).maybePop();
+            },
+            child: sheet,
+          );
+        }
+        return sheet;
+      },
     );
   }
 
@@ -366,14 +387,25 @@ class OloidInfoSheet extends StatelessWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       isDismissible: isDismissible,
-      enableDrag: enableDrag,
+      enableDrag: false,
       showDragHandle: false,
-      builder: (_) => OloidInfoSheet(
-        title: title,
-        content: content,
-        bullets: bullets,
-        buttonText: buttonText,
-      ),
+      builder: (sheetContext) {
+        Widget sheet = OloidInfoSheet(
+          title: title,
+          content: content,
+          bullets: bullets,
+          buttonText: buttonText,
+        );
+        if (enableDrag) {
+          sheet = OloidPullDownDismissSheetBody(
+            onDismiss: () async {
+              await Navigator.of(sheetContext).maybePop();
+            },
+            child: sheet,
+          );
+        }
+        return sheet;
+      },
     );
   }
 
