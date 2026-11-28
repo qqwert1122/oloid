@@ -27,7 +27,7 @@ dependencies:
   oloid:
     git:
       url: https://github.com/qqwert1122/oloid.git
-      ref: v0.5.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
+      ref: v0.6.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
 ```
 
 Xcode Cloud와 GitHub Actions는 앱 저장소만 clone하므로 `path:` 의존성으로는 CI 빌드가 깨진다. CI에서 받을 수 있게 반드시 git 의존성으로 둔다.
@@ -111,7 +111,8 @@ Container(
 
 | 컴포넌트 | 언제 쓰나 |
 | --- | --- |
-| `OloidPageTitle('기록')` | 화면 제목. 무거운 AppBar 대신 |
+| `OloidPageTitle('기록')` | 홈·탭 등 최상위 화면 제목. 뒤로가기 없이 표시 |
+| `OloidSubpageHeader(title:, onBack:)` | 설정 등 하위 화면 헤더. 회색 뒤로가기 아이콘과 왼쪽 정렬 제목 |
 | `OloidPinnedAppBar(title:)` | 스크롤 후에도 남는 fade형 헤더 |
 | `OloidListRow(child:, onTap:)` | 기록성 콘텐츠. 카드 대신 row + 얇은 구분선 |
 | `OloidChip.tag('카페')` / `.person('민지')` / `.location('성수동')` / `OloidChip(label:, color:)` | 메타데이터 |
@@ -128,11 +129,41 @@ Container(
 | `OloidAiCard(child:)`, `OloidAiDecoration.card/inset(context)` | AI 보조 surface 전용 |
 | `OloidAiAnswerCard(child:, iconSize:, animated:)` | memoaid 검색 답변처럼 AI 별 헤더와 본문을 담는 카드 |
 | `OloidAiBubble(label:, onTap:)` | memoaid 검색 제안어처럼 우측에 쌓아 보여주는 둥근 질문 말풍선 |
+| `OloidProfileCard(title:, avatar:, subtitle:, badges:, action:, footer:)` | 설정·계정 화면 프로필 카드. 앱별 아바타·provider badge·액션을 끼워 넣는다 |
 | `OloidPhotoViewer.show(context, photos:, initialIndex:)` | 전체 화면 사진 보기. 핀치 확대, 여러 장 넘기기, 아래로 당겨 닫기 |
 | `OloidShimmerBorder(isActive:, child:)` | 홈 간단입력 등 포커스된 입력창의 강조 테두리 |
 | `OloidToast.success/error/warning/info(context, '저장했어요')` | 짧은 상태 메시지. SnackBar 대신 |
 | `OloidEmptyState(message:)` | 빈 상태 |
 | `OloidGallery()` | 카탈로그. 디버그 메뉴에 붙여 현재 테마로 확인 |
+
+### 페이지 헤더
+
+홈·탭처럼 뒤로 갈 화면이 없는 곳은 `OloidPageTitle`을 쓴다. 설정이나 상세 화면처럼 이전 화면으로 돌아가는 하위 페이지에는 MemoAid 설정과 같은 `OloidSubpageHeader`를 둔다. 뒤로가기 아이콘은 `textSecondary`, 제목은 왼쪽 정렬 `title`(28px/700)이며, 본문 상단의 행이라 스크롤 콘텐츠 안에 넣으면 함께 스크롤된다. 뒤로가기 동작은 `onBack`으로 전달한다.
+
+```dart
+SliverToBoxAdapter(
+  child: OloidSubpageHeader(
+    title: '맥락 목록',
+    backTooltip: '뒤로',
+    onBack: () => Navigator.of(context).maybePop(),
+  ),
+)
+```
+
+### 프로필 카드
+
+`OloidProfileCard`는 MemoAid 설정의 프로필 카드 외곽과 행 간격, 점선 비회원 안내, 하단 구분선을 공유한다. 계정 모델·아바타 로딩·provider 표시는 앱에서 전달한다. `borderOnly: true`는 설정 상단처럼 배경 없이 테두리만 표시하고, `footer`에는 요금제나 사용량 같은 요약 행을 넣는다.
+
+```dart
+OloidProfileCard(
+  title: '홍길동',
+  avatar: const CircleAvatar(radius: 23, child: Icon(Icons.person)),
+  subtitle: 'user@example.com',
+  badges: [const Icon(Icons.apple, size: 18)],
+  borderOnly: true,
+  onTap: openAccount,
+)
+```
 
 ```dart
 final ok = await OloidConfirmSheet.show(

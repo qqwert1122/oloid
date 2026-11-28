@@ -5,7 +5,7 @@ import '../tokens/colors.dart';
 import '../tokens/tokens.dart';
 import '../tokens/typography.dart';
 
-/// 화면 제목. 무거운 AppBar 대신 단순 텍스트로 둔다.
+/// 홈·탭 등 최상위 화면 제목. 뒤로가기가 없는 곳에 무거운 AppBar 대신 둔다.
 class OloidPageTitle extends StatelessWidget {
   const OloidPageTitle(this.text, {super.key, this.trailing});
 
@@ -24,6 +24,56 @@ class OloidPageTitle extends StatelessWidget {
               style: OloidTypography.title.copyWith(
                 color: OloidColors.of(context).textPrimary,
               ),
+            ),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      ),
+    );
+  }
+}
+
+/// 설정 등 하위 페이지의 헤더. 뒤로가기 아이콘과 왼쪽 정렬 제목을 둔다.
+///
+/// 홈·탭 같은 최상위 화면에는 뒤로가기가 없는 [OloidPageTitle]을 쓴다.
+class OloidSubpageHeader extends StatelessWidget {
+  const OloidSubpageHeader({
+    super.key,
+    required this.title,
+    required this.onBack,
+    this.backTooltip,
+    this.trailing,
+  });
+
+  final String title;
+  final VoidCallback onBack;
+  final String? backTooltip;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = OloidColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 16, 16, 8),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: onBack,
+            tooltip: backTooltip ??
+                MaterialLocalizations.of(context).backButtonTooltip,
+            icon: Icon(
+              Icons.chevron_left_rounded,
+              size: 18,
+              color: colors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: OloidTypography.title.copyWith(color: colors.textPrimary),
             ),
           ),
           if (trailing != null) trailing!,
