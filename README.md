@@ -209,7 +209,7 @@ OloidAiAnswerCard(
 
 ### 바텀시트 당겨 닫기
 
-Oloid 작성·편집 sheet와 확인·안내 sheet는 기본으로 당겨 닫기를 제공한다. 당기는 동안 아래쪽 중앙의 원형 표시가 진행률에 맞춰 차고, 임계값에 닿으면 햅틱이 울린다. 놓으면 닫히며, 임계값에 못 미치면 표시가 사라지고 sheet가 열린 채로 남는다. 본문이 스크롤되면 최상단에서만 닫기 진행률이 오른다. `enableDrag: false`로 이 동작을 끄고, 바깥 영역 탭 닫기는 `isDismissible: false`로 따로 끌 수 있다.
+Oloid 작성·편집 sheet와 확인·안내 sheet는 기본으로 당겨 닫기를 제공한다. 당기는 동안 아래쪽 중앙의 원형 표시가 진행률에 맞춰 차고, 임계값에 닿으면 햅틱이 울린다. 놓으면 닫히며, 임계값에 못 미치면 표시가 사라지고 sheet가 열린 채로 남는다. 본문이 스크롤되면 MemoAid처럼 최상단을 넘어간 스크롤 거리로 진행률을 계산한다. 손을 위로 되돌리면 진행률도 줄며, 놓은 뒤 바운스로 복귀하는 동안은 진행률을 갱신하지 않는다. Oloid는 본문을 별도로 이동시키지 않으며 자식 스크롤의 바운스 동작을 따른다. 스크롤이 없는 본문에서는 수직 드래그로 진행률을 계산한다. `enableDrag: false`로 이 동작을 끄고, 바깥 영역 탭 닫기는 `isDismissible: false`로 따로 끌 수 있다.
 
 ```dart
 showOloidBottomSheet<void>(
@@ -217,6 +217,19 @@ showOloidBottomSheet<void>(
   enableDrag: true,
   builder: (context) => const EditForm(),
 );
+```
+
+직접 만든 스크롤 본문에는 아래 physics를 권장한다. 본문이 짧아도 당겨 닫기를 사용할 수 있다.
+
+```dart
+OloidPullDownDismissSheetBody(
+  child: ListView(
+    physics: const BouncingScrollPhysics(
+      parent: AlwaysScrollableScrollPhysics(),
+    ),
+    children: [...],
+  ),
+)
 ```
 
 ### 사진 확대와 닫기

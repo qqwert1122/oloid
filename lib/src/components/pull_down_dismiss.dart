@@ -11,9 +11,10 @@ typedef OloidPullDownDismissCallback = FutureOr<void> Function();
 
 /// 아래로 당길 때 진행 표시를 그리고, 임계값을 넘겨 놓으면 시트를 닫는다.
 ///
-/// [child] 전체에서 포인터를 추적하므로 스크롤 목록과 일반 콘텐츠 모두 쓸 수
-/// 있다. 스크롤 콘텐츠는 최상단에서만 닫기 진행률을 올린다. 직접 만든 sheet에
-/// 쓸 때는 본문을 감싸고, `showOloidBottomSheet`는 이 위젯을 기본 적용한다.
+/// MemoAid처럼 최상단을 넘어간 스크롤 거리로 진행률을 계산한다. 스크롤은
+/// `BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics())`를 권장한다.
+/// 본문 이동은 자식의 scroll physics에 맡기며 별도 이동 효과를 주지 않는다.
+/// 스크롤이 없는 본문에서는 수직 드래그로 진행률을 계산한다.
 class OloidPullDownDismissSheetBody extends StatefulWidget {
   const OloidPullDownDismissSheetBody({
     super.key,
@@ -35,9 +36,9 @@ class _OloidPullDownDismissSheetBodyState
     extends State<OloidPullDownDismissSheetBody> {
   late final ValueNotifier<double> _progress = ValueNotifier(0);
   int? _activePointer;
-  double _lastY = 0;
   double _distance = 0;
-  bool _atTop = true;
+  bool _hasLiveExtent = false;
+  bool _scrollGesture = false;
   bool _isSettling = false;
   bool _isDismissing = false;
   bool _hasArmedHaptic = false;
@@ -67,33 +68,66 @@ class _OloidPullDownDismissSheetBodyState
   }
 
   bool _handleScrollNotification(ScrollNotification notification) {
-    if (notification.depth != 0) return false;
-    _atTop = notification.metrics.extentBefore <= 0;
-    if (!_atTop && _activePointer != null) {
+    if (notification.depth != 0 ||
+        notification.metrics.axis != Axis.vertical ||
+        _activePointer == null) {
+      return false;
+    }
+
+    if (notification is ScrollStartNotification &&
+        notification.dragDetails != null) {
+      _scrollGesture = true;
+      _hasLiveExtent = false;
       _setDistance(0);
     }
+
+    final metrics = notification.metrics;
+    final atTop = metrics.extentBefore <= 0;
+    if (notification is OverscrollNotification &&
+        notification.dragDetails != null) {
+      _scrollGesture = true;
+      // Bouncing scroll은 실제 넘어간 거리를 우선한다. Clamping scroll은
+      // 위치가 바뀌지 않으므로 최상단 overscroll 델타를 누적한다.
+      if (_hasLiveExtent) return false;
+      if (!atTop || notification.overscroll >= 0) {
+        _hasLiveExtent = false;
+        _setDistance(0);
+      } else {
+        _setDistance(_distance - notification.overscroll);
+      }
+    } else if (notification is ScrollUpdateNotification &&
+        notification.dragDetails != null) {
+      _scrollGesture = true;
+      final pullExtent = metrics.minScrollExtent - metrics.pixels;
+      if (!atTop) {
+        _hasLiveExtent = false;
+        _setDistance(0);
+      } else if (pullExtent > 0) {
+        _hasLiveExtent = true;
+        _setDistance(pullExtent);
+      } else if (_hasLiveExtent) {
+        _setDistance(0);
+      }
+    }
+    // 손을 놓은 뒤의 bounce 복귀는 진행률에 반영하지 않는다.
     return false;
   }
 
   void _handlePointerDown(PointerDownEvent event) {
     if (_activePointer != null) return;
     _activePointer = event.pointer;
-    _lastY = event.position.dy;
     _distance = 0;
+    _hasLiveExtent = false;
+    _scrollGesture = false;
     _hasArmedHaptic = false;
     _isSettling = false;
     _progress.value = 0;
   }
 
-  void _handlePointerMove(PointerMoveEvent event) {
-    if (_activePointer != event.pointer) return;
-    final deltaY = event.position.dy - _lastY;
-    _lastY = event.position.dy;
-    if (!_atTop) {
-      _setDistance(0);
-      return;
-    }
-    _setDistance(_distance + deltaY);
+  void _handleVerticalDragUpdate(DragUpdateDetails details) {
+    // 자식 스크롤이 드래그를 처리하면 스크롤 알림만 사용한다.
+    if (_activePointer == null || _scrollGesture) return;
+    _setDistance(_distance + (details.primaryDelta ?? 0));
   }
 
   void _handlePointerUp(PointerEvent event) {
@@ -150,20 +184,23 @@ class _OloidPullDownDismissSheetBodyState
       child: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: _handlePointerDown,
-        onPointerMove: _handlePointerMove,
         onPointerUp: _handlePointerUp,
         onPointerCancel: _handlePointerCancel,
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            widget.child,
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 24,
-              child: IgnorePointer(child: _buildIndicator()),
-            ),
-          ],
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onVerticalDragUpdate: _handleVerticalDragUpdate,
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              widget.child,
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: IgnorePointer(child: _buildIndicator()),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -180,8 +217,11 @@ class _OloidPullDownDismissSheetBodyState
           curve: Curves.easeOut,
           builder: (context, value, __) {
             if (value <= 0) return const SizedBox.shrink();
-            return Center(
-              child: _OloidPullDownDismissIndicator(progress: value),
+            return Padding(
+              padding: EdgeInsets.only(bottom: 24 + 12 * value.clamp(0.0, 1.0)),
+              child: Center(
+                child: _OloidPullDownDismissIndicator(progress: value),
+              ),
             );
           },
         );
