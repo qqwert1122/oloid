@@ -1,7 +1,9 @@
 ## 0.7.0
 
+* `OloidCalendarPicker`와 `OloidCalendarSelection`을 추가했다. 선택적 시간 피커, 두 번 탭하는 기간 선택, 원형 시작·종료일과 연한 기간 배경을 제공한다. 기간의 시작·종료 시간도 각각 설정할 수 있다.
+
 * MemoAid 스타일의 `OloidDropdownMenu<T>`, `OloidDropdownMenuItem<T>`, `OloidDropdownTrigger`를 추가했다. 둥근 메뉴, 선택 항목 배경, 아이콘, 비활성 상태와 라이트·다크 테마를 지원한다.
-* `dropdown_button2`를 의존성에 추가했다.
+* `dropdown_button2`와 `table_calendar`를 의존성에 추가했다.
 * 갤러리에 드롭다운 예제를 추가하고 라이트·다크 스냅샷을 현재 렌더링에 맞춰 갱신했다.
 
 ## 0.6.0

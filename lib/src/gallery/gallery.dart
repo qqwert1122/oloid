@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../components/ai_card.dart';
 import '../components/button.dart';
+import '../components/calendar_picker.dart';
 import '../components/dropdown_menu.dart';
 import '../components/floating.dart';
 import '../components/photo_viewer.dart';
@@ -321,6 +322,25 @@ class OloidGallery extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: _DropdownDemo(),
+              ),
+              const OloidSectionHeader('캘린더 피커'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final (label, range, time) in [
+                    ('날짜', false, false),
+                    ('날짜·시간', false, true),
+                    ('기간', true, false),
+                    ('기간·시간', true, true),
+                  ])
+                    OloidButton(
+                      label: label,
+                      expand: false,
+                      dense: true,
+                      onPressed: () => OloidCalendarPicker.show(context,
+                          rangeSelectionEnabled: range, showTimePicker: time),
+                    ),
+                ]),
               ),
             ],
           ),

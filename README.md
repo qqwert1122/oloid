@@ -129,6 +129,7 @@ Container(
 | `OloidAiCard(child:)`, `OloidAiDecoration.card/inset(context)` | AI 보조 surface 전용 |
 | `OloidAiAnswerCard(child:, iconSize:, animated:)` | memoaid 검색 답변처럼 AI 별 헤더와 본문을 담는 카드 |
 | `OloidAiBubble(label:, onTap:)` | memoaid 검색 제안어처럼 우측에 쌓아 보여주는 둥근 질문 말풍선 |
+| `OloidCalendarPicker.show(context, showTimePicker:, rangeSelectionEnabled:)` | MemoAid 날짜·시간 피커. 두 날짜를 고르는 기간 모드 지원 |
 | `OloidDropdownMenu<T>(trigger:, items:, value:, onChanged:)` | MemoAid 스타일 드롭다운. 선택 배경·아이콘·너비·위치·비활성 지원 |
 | `OloidDropdownTrigger(label:)` | 설정의 언어·테마 선택에 쓰는 34px 트리거 |
 | `OloidProfileCard(title:, avatar:, subtitle:, badges:, action:, footer:)` | 설정·계정 화면 프로필 카드. 앱별 아바타·provider badge·액션을 끼워 넣는다 |
@@ -151,6 +152,38 @@ SliverToBoxAdapter(
   ),
 )
 ```
+
+### 캘린더·시간·기간 피커
+
+MemoAid의 둥근 캘린더 패널과 원형 선택 날짜를 공유한다. `showTimePicker: true`면 시간 줄과 점선 시간 추가 버튼을 표시하고, `false`면 날짜만 고른다. 날짜와 시간은 확인 버튼을 눌러 확정하며 취소하면 `null`을 반환한다.
+
+```dart
+final selection = await OloidCalendarPicker.show(
+  context,
+  initialDate: DateTime.now(),
+  showTimePicker: true,
+);
+// selection?.start: 선택 날짜, selection?.startTime: 선택 시간(없으면 null)
+```
+
+`rangeSelectionEnabled: true`면 첫 탭이 시작일, 두 번째 탭이 종료일이 된다. 역순으로 고르면 날짜를 정렬하고, 같은 날 두 번은 하루짜리 기간으로 처리한다. 시작·종료일은 단일 선택과 같은 원형이고 중간 날짜는 primary 20% 배경으로 연결한다. 세 번째 탭은 새 기간을 시작한다. 두 날짜를 모두 고르기 전에는 확인할 수 없다.
+
+```dart
+final period = await OloidCalendarPicker.show(
+  context,
+  rangeSelectionEnabled: true,
+  showTimePicker: false,
+  initialRange: DateTimeRange(
+    start: DateTime(2026, 11, 10),
+    end: DateTime(2026, 11, 15),
+  ),
+);
+// period?.start / period?.end: 양 끝 날짜(종료일 포함)
+```
+
+기간 모드에서 시간을 켜면 시작·종료 시간을 각각 추가·수정·제거할 수 있다. 같은 날 종료 시간이 시작 시간보다 이르면 확인을 막는다. `OloidCalendarSelection`은 날짜와 선택적 시간을 분리해서 반환하며 `startDateTime`·`endDateTime`으로 합친 값도 읽을 수 있다. 시간이 없는 날짜는 자정으로 합친다.
+
+`firstDay`·`lastDay`로 선택 가능 범위를 정한다. 기본은 2020년부터 내년 말까지다. `initialDate`와 `initialRange`는 함께 지정하지 않는다. `OloidCalendarPicker(onConfirmed:, onClose:)`를 직접 배치할 수도 있다. 월·요일과 기본 버튼 문구는 앱의 Material 로케일을 따르고, 시간 안내는 `noTimeLabel`·`addTimeLabel`·`removeTimeLabel`로 번역을 전달한다.
 
 ### 드롭다운
 
