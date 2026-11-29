@@ -27,7 +27,7 @@ dependencies:
   oloid:
     git:
       url: https://github.com/qqwert1122/oloid.git
-      ref: v0.6.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
+      ref: v0.7.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
 ```
 
 Xcode Cloud와 GitHub Actions는 앱 저장소만 clone하므로 `path:` 의존성으로는 CI 빌드가 깨진다. CI에서 받을 수 있게 반드시 git 의존성으로 둔다.
@@ -129,6 +129,8 @@ Container(
 | `OloidAiCard(child:)`, `OloidAiDecoration.card/inset(context)` | AI 보조 surface 전용 |
 | `OloidAiAnswerCard(child:, iconSize:, animated:)` | memoaid 검색 답변처럼 AI 별 헤더와 본문을 담는 카드 |
 | `OloidAiBubble(label:, onTap:)` | memoaid 검색 제안어처럼 우측에 쌓아 보여주는 둥근 질문 말풍선 |
+| `OloidDropdownMenu<T>(trigger:, items:, value:, onChanged:)` | MemoAid 스타일 드롭다운. 선택 배경·아이콘·너비·위치·비활성 지원 |
+| `OloidDropdownTrigger(label:)` | 설정의 언어·테마 선택에 쓰는 34px 트리거 |
 | `OloidProfileCard(title:, avatar:, subtitle:, badges:, action:, footer:)` | 설정·계정 화면 프로필 카드. 앱별 아바타·provider badge·액션을 끼워 넣는다 |
 | `OloidPhotoViewer.show(context, photos:, initialIndex:)` | 전체 화면 사진 보기. 핀치 확대, 여러 장 넘기기, 아래로 당겨 닫기 |
 | `OloidShimmerBorder(isActive:, child:)` | 홈 간단입력 등 포커스된 입력창의 강조 테두리 |
@@ -149,6 +151,25 @@ SliverToBoxAdapter(
   ),
 )
 ```
+
+### 드롭다운
+
+`OloidDropdownMenu`는 MemoAid 공용 드롭다운과 같은 radius 16, 얇은 테두리, 은은한 그림자와 선택 항목 배경을 쓴다. 선택 여부에 관계없이 글자 위치가 같고, 라이트·다크 색상은 현재 Oloid 테마를 따른다. 항목은 40px, 기본 메뉴 너비는 132px다. `width`, `offset`, `itemHeight`, `borderColor`, `selectedItemColor`, `boxShadow`로 조절할 수 있다.
+
+```dart
+OloidDropdownMenu<ThemeMode>(
+  value: themeMode,
+  trigger: const OloidDropdownTrigger(label: '테마'),
+  items: const [
+    OloidDropdownMenuItem(value: ThemeMode.system, label: '시스템'),
+    OloidDropdownMenuItem(value: ThemeMode.light, label: '라이트'),
+    OloidDropdownMenuItem(value: ThemeMode.dark, label: '다크'),
+  ],
+  onChanged: updateThemeMode,
+)
+```
+
+`trigger`에는 앱의 임의 위젯도 쓸 수 있다. `enabled: false` 또는 `onChanged: null`이면 열리지 않는다. 항목의 `icon`은 `IconData`를 받는다.
 
 ### 프로필 카드
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../components/ai_card.dart';
 import '../components/button.dart';
+import '../components/dropdown_menu.dart';
 import '../components/floating.dart';
 import '../components/photo_viewer.dart';
 import '../components/sheets.dart';
@@ -316,6 +317,11 @@ class OloidGallery extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: _QuickEntryShimmerDemo(),
               ),
+              const OloidSectionHeader('드롭다운'),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: _DropdownDemo(),
+              ),
             ],
           ),
           Positioned(
@@ -570,6 +576,46 @@ class _Stat extends StatelessWidget {
           style: OloidTypography.caption.copyWith(color: c.textSecondary),
         ),
       ],
+    );
+  }
+}
+
+class _DropdownDemo extends StatefulWidget {
+  const _DropdownDemo();
+
+  @override
+  State<_DropdownDemo> createState() => _DropdownDemoState();
+}
+
+class _DropdownDemoState extends State<_DropdownDemo> {
+  String _value = 'latest';
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: OloidDropdownMenu<String>(
+        value: _value,
+        width: 160,
+        trigger: OloidDropdownTrigger(
+          label: _value == 'latest' ? '최신순' : '오래된순',
+        ),
+        items: const [
+          OloidDropdownMenuItem(
+            value: 'latest',
+            label: '최신순',
+            icon: Icons.arrow_downward,
+          ),
+          OloidDropdownMenuItem(
+            value: 'oldest',
+            label: '오래된순',
+            icon: Icons.arrow_upward,
+          ),
+        ],
+        onChanged: (value) {
+          if (value != null) setState(() => _value = value);
+        },
+      ),
     );
   }
 }

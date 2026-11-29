@@ -7,6 +7,7 @@ library;
 export 'src/components/ai_card.dart';
 export 'src/components/ai_sparkle_icon.dart';
 export 'src/components/button.dart';
+export 'src/components/dropdown_menu.dart';
 export 'src/components/floating.dart';
 export 'src/components/photo_viewer.dart';
 export 'src/components/profile_card.dart';
