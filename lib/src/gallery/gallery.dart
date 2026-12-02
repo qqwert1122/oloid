@@ -5,6 +5,7 @@ import '../components/button.dart';
 import '../components/calendar_picker.dart';
 import '../components/dropdown_menu.dart';
 import '../components/floating.dart';
+import '../components/more_sheet.dart';
 import '../components/photo_viewer.dart';
 import '../components/sheets.dart';
 import '../components/shimmer_border.dart';
@@ -323,6 +324,15 @@ class OloidGallery extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: _DropdownDemo(),
               ),
+              const OloidSectionHeader('더 보기 시트'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: OloidButton(
+                  label: '더 보기 열기',
+                  onPressed: () => showOloidMoreSheet<void>(context,
+                      builder: (_) => const _MoreSheetDemo()),
+                ),
+              ),
               const OloidSectionHeader('캘린더 피커'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -638,4 +648,45 @@ class _DropdownDemoState extends State<_DropdownDemo> {
       ),
     );
   }
+}
+
+class _MoreSheetDemo extends StatefulWidget {
+  const _MoreSheetDemo();
+
+  @override
+  State<_MoreSheetDemo> createState() => _MoreSheetDemoState();
+}
+
+class _MoreSheetDemoState extends State<_MoreSheetDemo> {
+  bool _hidden = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OloidMoreAction(
+            title: '공유하기',
+            icon: Icons.ios_share_rounded,
+            onTap: () => OloidToast.info(context, '공유 액션을 연결하는 예제예요'),
+          ),
+          const SizedBox(height: 8),
+          OloidMoreSwitch(
+            title: '추천에서 제외하기',
+            description: '기록은 목록에 그대로 남아요.',
+            value: _hidden,
+            onChanged: (value) => setState(() => _hidden = value),
+          ),
+          const SizedBox(height: 24),
+          const OloidMetadataCard(items: [
+            OloidMetadataItem(
+                icon: Icons.schedule_rounded,
+                label: '작성일',
+                value: '2026. 12. 03'),
+            OloidMetadataItem(
+                icon: Icons.edit_outlined, label: '수정일', value: '2026. 12. 03'),
+            OloidMetadataItem(
+                icon: Icons.text_fields, label: '글자 수', value: '128'),
+          ]),
+        ],
+      );
 }

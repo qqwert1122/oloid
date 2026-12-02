@@ -10,6 +10,7 @@ export 'src/components/button.dart';
 export 'src/components/calendar_picker.dart';
 export 'src/components/dropdown_menu.dart';
 export 'src/components/floating.dart';
+export 'src/components/more_sheet.dart';
 export 'src/components/photo_viewer.dart';
 export 'src/components/profile_card.dart';
 export 'src/components/pull_down_dismiss.dart';

@@ -1,3 +1,7 @@
+## Unreleased
+
+* MemoAid 스타일의 `showOloidMoreSheet`, `OloidMoreAction`, `OloidMoreSwitch`, `OloidMorePanel`, `OloidMetadataCard`를 추가했다. 회색 배경 안에 액션·스위치·아이콘·메타데이터를 조합하며, 시트는 진행 표시가 있는 당겨 닫기를 제공한다.
+
 ## 0.7.0
 
 * `OloidCalendarPicker`와 `OloidCalendarSelection`을 추가했다. 선택적 시간 피커, 두 번 탭하는 기간 선택, 원형 시작·종료일과 연한 기간 배경을 제공한다. 기간의 시작·종료 시간도 각각 설정할 수 있다.

@@ -129,6 +129,9 @@ Container(
 | `OloidAiCard(child:)`, `OloidAiDecoration.card/inset(context)` | AI 보조 surface 전용 |
 | `OloidAiAnswerCard(child:, iconSize:, animated:)` | memoaid 검색 답변처럼 AI 별 헤더와 본문을 담는 카드 |
 | `OloidAiBubble(label:, onTap:)` | memoaid 검색 제안어처럼 우측에 쌓아 보여주는 둥근 질문 말풍선 |
+| `showOloidMoreSheet(context, builder:)` | 회색 액션·스위치·메타데이터를 담는 더 보기 시트 |
+| `OloidMoreAction(title:, icon:, trailing:, onTap:)`, `OloidMoreSwitch(title:, value:, onChanged:)` | 회색 배경의 액션·스위치 행 |
+| `OloidMorePanel(child:)`, `OloidMetadataCard(items:, footer:)` | 보조 정보 패널·아이콘/라벨/값 메타데이터 |
 | `OloidCalendarPicker.show(context, showTimePicker:, rangeSelectionEnabled:)` | MemoAid 날짜·시간 피커. 두 날짜를 고르는 기간 모드 지원 |
 | `OloidDropdownMenu<T>(trigger:, items:, value:, onChanged:)` | MemoAid 스타일 드롭다운. 선택 배경·아이콘·너비·위치·비활성 지원 |
 | `OloidDropdownTrigger(label:)` | 설정의 언어·테마 선택에 쓰는 34px 트리거 |
@@ -152,6 +155,47 @@ SliverToBoxAdapter(
   ),
 )
 ```
+
+### 더 보기 시트
+
+MemoAid처럼 손잡이·닫기 버튼·중앙 제목 아래에 회색 콘텐츠 블록을 배치한다. 본문은 높이에 맞춰 스크롤되고, 최상단에서 당기면 닫기 진행 표시가 나온다. `builder`에는 스크롤을 제외한 콘텐츠를 전달한다.
+
+```dart
+var hidden = false;
+await showOloidMoreSheet<void>(
+  context,
+  builder: (sheetContext) => StatefulBuilder(
+    builder: (context, setSheetState) => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        OloidMoreAction(
+          title: '공유하기',
+          icon: Icons.ios_share_rounded,
+          onTap: share,
+        ),
+        const SizedBox(height: 8),
+        OloidMoreSwitch(
+          title: '추천에서 제외하기',
+          value: hidden,
+          onChanged: (value) => setSheetState(() => hidden = value),
+        ),
+        const SizedBox(height: 24),
+        const OloidMetadataCard(items: [
+          OloidMetadataItem(
+            icon: Icons.schedule_rounded, label: '작성일', value: '2026. 12. 03',
+          ),
+        ]),
+      ],
+    ),
+  ),
+);
+```
+
+액션과 스위치 행은 `surface` 배경·radius 24를 사용하고, 메타데이터와 일반 패널은 radius 16·안쪽 여백 16이다. 액션에는 `description`, `trailing`, `destructive`, `enabled`를 지정할 수 있다. 탭하면 자동으로 닫지 않으므로 필요할 때 호출부에서 `Navigator.pop`한다.
+
+스위치는 앱이 `value`를 갱신하는 방식이다. 저장 중이거나 조작할 수 없을 때는 `onChanged: null`로 비활성화한다. 비동기 저장·오류 안내는 앱에서 처리한다. `OloidMorePanel`에는 여러 `OloidSettingRow`나 임의 위젯을 넣어 하나의 회색 배경으로 묶을 수도 있다.
+
+메타데이터 항목은 `icon` 없이도 표시할 수 있고, 긴 값은 기본으로 줄바꿈한다. `maxLines`를 지정하면 말줄임하며 `footer`에는 추가 안내나 위젯을 넣는다. 모든 색상은 현재 Oloid 테마를 따른다.
 
 ### 캘린더·시간·기간 피커
 
