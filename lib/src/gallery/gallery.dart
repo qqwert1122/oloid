@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../components/ai_card.dart';
+import '../components/ai_sparkle_icon.dart';
 import '../components/button.dart';
 import '../components/calendar_picker.dart';
 import '../components/dropdown_menu.dart';
 import '../components/floating.dart';
 import '../components/more_sheet.dart';
 import '../components/photo_viewer.dart';
+import '../components/profile_card.dart';
 import '../components/sheets.dart';
 import '../components/shimmer_border.dart';
 import '../components/surfaces.dart';
@@ -351,6 +353,81 @@ class OloidGallery extends StatelessWidget {
                           rangeSelectionEnabled: range, showTimePicker: time),
                     ),
                 ]),
+              ),
+              // 아래 섹션은 골든(상단 1200px)에 잡히지 않도록 맨 끝에 둔다.
+              const OloidSectionHeader('하위 페이지 헤더'),
+              OloidSubpageHeader(
+                title: '알림 설정',
+                onBack: () => OloidToast.show(context, '뒤로가기'),
+              ),
+              const OloidSectionHeader('프로필 카드'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    OloidProfileCard(
+                      title: '루체',
+                      subtitle: 'luce@luceforge.app',
+                      avatar: CircleAvatar(
+                        backgroundColor: c.primary,
+                        child: Text(
+                          'L',
+                          style: OloidTypography.body.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      badges: const [OloidChip.tag('Google')],
+                      onTap: () {},
+                      footer: Row(
+                        children: [
+                          Expanded(child: Text('기록 128개', style: caption)),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            color: c.textSecondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: OloidSpacing.s3),
+                    OloidProfileCard(
+                      title: '로그인하고 기록을 동기화하세요',
+                      guestHint: '기기를 바꿔도 기록이 그대로 남아요',
+                      borderOnly: true,
+                      onTap: () {},
+                    ),
+                  ],
+                ),
+              ),
+              const OloidSectionHeader('AI 답변과 제안'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    OloidAiAnswerCard(
+                      child: Text(
+                        '지난주 기록에서 운동한 날은 3일이에요. 화요일과 목요일에 주로 달렸어요.',
+                        style: text,
+                      ),
+                    ),
+                    const SizedBox(height: OloidSpacing.s3),
+                    OloidAiBubble(label: '이번 달은 몇 번 달렸어?', onTap: () {}),
+                    const SizedBox(height: OloidSpacing.s2),
+                    OloidAiBubble(label: '가장 오래 달린 날은?', onTap: () {}),
+                    const SizedBox(height: OloidSpacing.s3),
+                    const Row(
+                      children: [
+                        OloidAiSparkleIcon(size: 16),
+                        SizedBox(width: 12),
+                        OloidAiSparkleIcon(size: 24, animated: true),
+                        SizedBox(width: 12),
+                        OloidAiSparkleIcon(size: 32, animated: true),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
