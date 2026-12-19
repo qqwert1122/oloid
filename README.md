@@ -407,7 +407,9 @@ flutter test --tags golden --update-goldens   # 모양을 바꿨다면 카탈로
 cd example && flutter run -d chrome
 ```
 
-정적 파일로 빌드해 아무 웹 서버에나 올릴 수 있다. GitHub Pages처럼 하위 경로에 올릴 때는 `--base-href "/oloid/"`를 덧붙인다.
+`main`에 push하면 `.github/workflows/pages.yml`이 이 앱을 빌드해 GitHub Pages(https://qqwert1122.github.io/oloid/)에 배포한다. 처음 한 번은 저장소 Settings → Pages → Source를 "GitHub Actions"로 바꿔야 한다.
+
+직접 빌드해 다른 웹 서버에 올릴 수도 있다. GitHub Pages처럼 하위 경로에 올릴 때는 `--base-href "/oloid/"`를 덧붙인다.
 
 ```bash
 cd example && flutter build web --release --no-web-resources-cdn
