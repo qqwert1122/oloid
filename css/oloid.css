@@ -1,0 +1,711 @@
+/* Oloid — 일반 웹(HTML/CSS)용 컴포넌트.
+ *
+ * 값은 모두 oloid-tokens.css의 변수(Dart 토큰에서 자동 생성)를 쓴다.
+ * 클래스 이름은 Flutter 위젯 이름을 따른다: OloidButton → .oloid-button.
+ * 모양을 바꿀 때는 lib/src/components/의 같은 위젯과 함께 바꾼다.
+ */
+@import url("oloid-tokens.css");
+
+/* ── 테마마다 달라지는 컴포넌트 값 ─────────────────────────────────────
+ * Dart 위젯 안에서 isDark로 분기하는 값들. 선택자는 토큰 파일과 같은 구조다. */
+:root, [data-oloid-theme="light"] {
+  --oloid-sheet-icon: #000000;
+  --oloid-floating-border: color-mix(in srgb, var(--oloid-text-secondary) 60%, transparent);
+  --oloid-toast-info-bg: #333333;
+  --oloid-toast-info-fg: #ffffff;
+  --oloid-switch-off: #e9e9ea;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-oloid-theme="light"]) {
+    --oloid-sheet-icon: var(--oloid-text-primary);
+    --oloid-floating-border: color-mix(in srgb, var(--oloid-text-secondary) 20%, transparent);
+    --oloid-toast-info-bg: #f1f1f1;
+    --oloid-toast-info-fg: #252525;
+    --oloid-switch-off: #39393d;
+  }
+}
+[data-oloid-theme="dark"] {
+  --oloid-sheet-icon: var(--oloid-text-primary);
+  --oloid-floating-border: color-mix(in srgb, var(--oloid-text-secondary) 20%, transparent);
+  --oloid-toast-info-bg: #f1f1f1;
+  --oloid-toast-info-fg: #252525;
+  --oloid-switch-off: #39393d;
+}
+
+/* ── 기본 ──────────────────────────────────────────────────────────── */
+.oloid, [data-oloid-theme] {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-body-size);
+  line-height: var(--oloid-text-body-line-height);
+  letter-spacing: 0;
+  color: var(--oloid-text-primary);
+  background: var(--oloid-background);
+  -webkit-font-smoothing: antialiased;
+}
+.oloid *, [data-oloid-theme] * { box-sizing: border-box; }
+.oloid button, [data-oloid-theme] button { font: inherit; color: inherit; }
+
+/* ── 아이콘 (마스크라 currentColor를 따른다) ───────────────────────────── */
+.oloid-icon {
+  display: inline-block;
+  flex: none;
+  width: var(--oloid-icon-size, 24px);
+  height: var(--oloid-icon-size, 24px);
+  background: currentColor;
+  -webkit-mask: var(--oloid-icon) center / contain no-repeat;
+  mask: var(--oloid-icon) center / contain no-repeat;
+  vertical-align: middle;
+}
+.oloid-icon--close { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E"); }
+.oloid-icon--check { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.oloid-icon--add { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
+.oloid-icon--chevron-right { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 6l6 6-6 6'/%3E%3C/svg%3E"); }
+.oloid-icon--chevron-left { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 6l-6 6 6 6'/%3E%3C/svg%3E"); }
+.oloid-icon--expand-more { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E"); }
+.oloid-icon--more { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='5.5' cy='12' r='2'/%3E%3Ccircle cx='12' cy='12' r='2'/%3E%3Ccircle cx='18.5' cy='12' r='2'/%3E%3C/svg%3E"); }
+.oloid-icon--location { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath fill-rule='evenodd' d='M12 2.5a7 7 0 0 0-7 7c0 4.9 5.6 11 6.3 11.8a1 1 0 0 0 1.4 0C13.4 20.5 19 14.4 19 9.5a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z'/%3E%3C/svg%3E"); }
+.oloid-icon--info { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.1 8.4a1.1 1.1 0 0 1 2.2 0v6a1.1 1.1 0 0 1-2.2 0zM12 6.4a1.35 1.35 0 1 1 0 2.7 1.35 1.35 0 0 1 0-2.7z'/%3E%3C/svg%3E"); }
+.oloid-icon--schedule { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E"); }
+.oloid-icon--inbox { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13.5l2.2-7.2A2 2 0 0 1 8.1 5h7.8a2 2 0 0 1 1.9 1.3l2.2 7.2V18a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z'/%3E%3Cpath d='M4 13.5h4.5l1 2h5l1-2H20'/%3E%3C/svg%3E"); }
+.oloid-icon--edit { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 5.5l4 4M4.5 19.5l1-4.5L15.8 4.7a1.4 1.4 0 0 1 2 0l1.5 1.5a1.4 1.4 0 0 1 0 2L9 18.5z'/%3E%3C/svg%3E"); }
+.oloid-icon--delete { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h14M10 7V5h4v2M7 7l.8 11.2A1.5 1.5 0 0 0 9.3 19.5h5.4a1.5 1.5 0 0 0 1.5-1.3L17 7M10.5 11v5M13.5 11v5'/%3E%3C/svg%3E"); }
+.oloid-icon--bell { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5zM10 20.5h4'/%3E%3C/svg%3E"); }
+.oloid-icon--share { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M8 7.5L12 4l4 3.5M6 11.5V18a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 18 18v-6.5'/%3E%3C/svg%3E"); }
+.oloid-icon--pin { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6M10 4v5l-3 4h10l-3-4V4M12 13v7'/%3E%3C/svg%3E"); }
+.oloid-icon--calendar { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='14' rx='2.5'/%3E%3Cpath d='M4 10h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/svg%3E"); }
+.oloid-icon--contrast { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 0 1 0 16z'/%3E%3C/svg%3E"); }
+.oloid-icon--search { --oloid-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4 4'/%3E%3C/svg%3E"); }
+
+/* ── 페이지 헤더 ───────────────────────────────────────────────────── */
+.oloid-page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--oloid-space-s2);
+  padding: 16px 16px 8px;
+  margin: 0;
+}
+.oloid-page-title > :first-child,
+.oloid-page-title__text {
+  flex: 1;
+  margin: 0;
+  font-size: var(--oloid-text-title-size);
+  font-weight: var(--oloid-text-title-weight);
+  line-height: 1.2;
+  color: var(--oloid-text-primary);
+}
+
+.oloid-subpage-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 16px 16px 8px 8px;
+}
+.oloid-subpage-header__back {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--oloid-text-secondary);
+  cursor: pointer;
+  --oloid-icon-size: 18px;
+}
+.oloid-subpage-header__back:hover { background: var(--oloid-divider); }
+.oloid-subpage-header__title {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--oloid-text-title-size);
+  font-weight: var(--oloid-text-title-weight);
+  line-height: 1.2;
+}
+
+.oloid-section-header {
+  margin: 0;
+  padding: 24px 16px 12px;
+  font-size: var(--oloid-text-sub-title-size);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--oloid-text-primary);
+}
+
+.oloid-pinned-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 48px 48px minmax(0, 1fr) 48px 48px;
+  align-items: center;
+  height: 64px;
+  padding: 8px 16px;
+  background: linear-gradient(
+    to bottom,
+    var(--oloid-background) 0%,
+    color-mix(in srgb, var(--oloid-background) 80%, transparent) 60%,
+    transparent 100%
+  );
+}
+.oloid-pinned-app-bar__title {
+  grid-column: 3;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-size: var(--oloid-text-sub-title-size);
+  font-weight: var(--oloid-text-sub-title-weight);
+  color: var(--oloid-text-secondary);
+}
+
+/* ── 리스트와 메타데이터 ───────────────────────────────────────────── */
+.oloid-list-row {
+  display: block;
+  width: 100%;
+  padding: var(--oloid-space-row);
+  border: 0;
+  border-bottom: 1px solid var(--oloid-divider);
+  background: var(--oloid-background);
+  color: var(--oloid-text-primary);
+  text-align: start;
+  text-decoration: none;
+}
+.oloid-list-row--plain { border-bottom: 0; }
+a.oloid-list-row, button.oloid-list-row { cursor: pointer; }
+a.oloid-list-row:hover, button.oloid-list-row:hover { background: color-mix(in srgb, var(--oloid-surface) 70%, var(--oloid-background)); }
+
+.oloid-meta {
+  font-size: var(--oloid-text-caption-size);
+  line-height: var(--oloid-text-caption-line-height);
+  color: var(--oloid-primary);
+}
+.oloid-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.oloid-chip {
+  --oloid-chip-color: var(--oloid-text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--oloid-radius-chip);
+  background: color-mix(in srgb, var(--oloid-chip-color) 15%, transparent);
+  color: var(--oloid-chip-color);
+  font-size: var(--oloid-text-caption-size);
+  line-height: var(--oloid-text-caption-line-height);
+  white-space: nowrap;
+  --oloid-icon-size: var(--oloid-icon-metadata);
+}
+button.oloid-chip { cursor: pointer; }
+.oloid-chip--person { --oloid-chip-color: var(--oloid-person); }
+.oloid-chip--location { --oloid-chip-color: var(--oloid-location); }
+.oloid-chip--date { --oloid-chip-color: var(--oloid-date); }
+.oloid-chip--danger { --oloid-chip-color: var(--oloid-danger); }
+.oloid-chip--todo { --oloid-chip-color: var(--oloid-todo); }
+.oloid-chip--primary { --oloid-chip-color: var(--oloid-primary); }
+
+/* ── 면 ────────────────────────────────────────────────────────────── */
+.oloid-panel {
+  padding: 16px;
+  border-radius: var(--oloid-radius-card);
+  background: var(--oloid-surface);
+}
+
+.oloid-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: none;
+  color: var(--oloid-text-primary);
+  text-align: start;
+  text-decoration: none;
+}
+a.oloid-setting-row, button.oloid-setting-row, label.oloid-setting-row { cursor: pointer; }
+a.oloid-setting-row:hover, button.oloid-setting-row:hover, label.oloid-setting-row:hover { background: var(--oloid-divider); }
+.oloid-setting-row--flush { padding-inline: 0; }
+.oloid-setting-row > .oloid-icon { color: var(--oloid-text-secondary); }
+.oloid-setting-row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.oloid-setting-row__title { font-weight: 600; }
+.oloid-setting-row__subtitle {
+  font-size: var(--oloid-text-caption-size);
+  line-height: var(--oloid-text-caption-line-height);
+  color: var(--oloid-text-secondary);
+}
+
+.oloid-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px var(--oloid-space-screen);
+  color: var(--oloid-text-secondary);
+  text-align: center;
+}
+.oloid-empty-state--fill { min-height: 100%; justify-content: center; }
+
+/* ── 스위치 (Switch.adaptive의 iOS 모양) ─────────────────────────────── */
+.oloid-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 51px;
+  height: 31px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--oloid-switch-off);
+  cursor: pointer;
+  transition: background var(--oloid-motion-fast) var(--oloid-motion-enter);
+}
+.oloid-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.16);
+  transition: transform var(--oloid-motion-fast) var(--oloid-motion-enter);
+}
+.oloid-switch:checked { background: var(--oloid-primary); }
+.oloid-switch:checked::after { transform: translateX(20px); }
+.oloid-switch:disabled { opacity: 0.5; cursor: default; }
+
+/* ── 버튼 ──────────────────────────────────────────────────────────── */
+.oloid-button {
+  --_bg: var(--oloid-primary);
+  --_fg: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 0;
+  border-radius: var(--oloid-radius-button);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-button-size);
+  font-weight: var(--oloid-text-button-weight);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter var(--oloid-motion-fast);
+  --oloid-icon-size: 18px;
+}
+.oloid-button:hover { filter: brightness(0.96); }
+.oloid-button:active { filter: brightness(0.9); }
+.oloid-button--tonal { --_bg: color-mix(in srgb, var(--oloid-primary) 10%, transparent); --_fg: var(--oloid-primary); }
+.oloid-button--secondary { --_bg: var(--oloid-surface); --_fg: color-mix(in srgb, var(--oloid-text-primary) 70%, transparent); }
+.oloid-button--destructive { --_bg: var(--oloid-danger); }
+.oloid-button--inline { display: inline-flex; width: auto; }
+.oloid-button--dense { padding: 10px 16px; }
+.oloid-button:disabled, .oloid-button[aria-disabled="true"] {
+  --_bg: var(--oloid-background-secondary);
+  --_fg: var(--oloid-text-secondary);
+  filter: none;
+  cursor: default;
+}
+.oloid-button-row { display: flex; gap: 12px; }
+.oloid-button-row > .oloid-button { flex: 1; }
+
+/* ── AI ────────────────────────────────────────────────────────────── */
+.oloid-ai-card {
+  padding: 16px;
+  border: 1px solid var(--oloid-ai-border);
+  border-radius: var(--oloid-radius-pill);
+  background: linear-gradient(
+    135deg,
+    var(--oloid-ai-gradient-start) 0%,
+    var(--oloid-ai-gradient-mid) 48%,
+    var(--oloid-ai-gradient-end) 100%
+  );
+}
+.oloid-ai-inset {
+  padding: 12px;
+  border: 1px solid var(--oloid-ai-border);
+  border-radius: var(--oloid-radius-card);
+  background: var(--oloid-ai-inset);
+}
+.oloid-ai-answer-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.oloid-ai-answer-card > .oloid-ai-sparkle { --oloid-icon-size: 24px; }
+
+.oloid-ai-bubble {
+  display: inline-block;
+  max-width: 292px;
+  padding: 10px 14px;
+  border: 0.7px solid color-mix(in srgb, var(--oloid-text-primary) 8%, transparent);
+  border-radius: 18px;
+  background: var(--oloid-background);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--oloid-text-primary) 3.5%, transparent);
+  color: color-mix(in srgb, var(--oloid-text-primary) 84%, transparent);
+  font-weight: 500;
+  text-align: start;
+}
+button.oloid-ai-bubble { cursor: pointer; }
+button.oloid-ai-bubble:hover { background: var(--oloid-surface); }
+
+/* 네 꼭짓점 별. 기본은 파란 그라데이션, style="color:..." + --solid로 단색. */
+.oloid-ai-sparkle {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--oloid-icon-size, 16px);
+  height: var(--oloid-icon-size, 16px);
+  vertical-align: middle;
+}
+.oloid-ai-sparkle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #448aff 0%, #5c6cff 50%, #536dfe 100%) 0 0 / 200% 200%;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.017 2.814C11.213 1.777 12.787 1.777 12.983 2.814L14.034 8.372C14.189 9.189 14.811 9.811 15.628 9.966L21.186 11.017C22.223 11.213 22.223 12.787 21.186 12.983L15.628 14.034C14.811 14.189 14.189 14.811 14.034 15.628L12.983 21.186C12.787 22.223 11.213 22.223 11.017 21.186L9.966 15.628C9.811 14.811 9.189 14.189 8.372 14.034L2.814 12.983C1.777 12.787 1.777 11.213 2.814 11.017L8.372 9.966C9.189 9.811 9.811 9.189 9.966 8.372Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.017 2.814C11.213 1.777 12.787 1.777 12.983 2.814L14.034 8.372C14.189 9.189 14.811 9.811 15.628 9.966L21.186 11.017C22.223 11.213 22.223 12.787 21.186 12.983L15.628 14.034C14.811 14.189 14.189 14.811 14.034 15.628L12.983 21.186C12.787 22.223 11.213 22.223 11.017 21.186L9.966 15.628C9.811 14.811 9.189 14.189 8.372 14.034L2.814 12.983C1.777 12.787 1.777 11.213 2.814 11.017L8.372 9.966C9.189 9.811 9.811 9.189 9.966 8.372Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.oloid-ai-sparkle--solid::after { background: currentColor; }
+.oloid-ai-sparkle--animated { animation: oloid-sparkle-pulse 2.4s ease-in-out infinite; }
+.oloid-ai-sparkle--animated::after { animation: oloid-sparkle-shimmer 2.4s ease-in-out infinite; }
+.oloid-ai-sparkle--animated::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: #448aff;
+  filter: blur(calc(var(--oloid-icon-size, 16px) * 0.23));
+  animation: oloid-sparkle-glow 2.4s ease-in-out infinite;
+}
+@keyframes oloid-sparkle-pulse { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.07); } 75% { transform: scale(1); } }
+@keyframes oloid-sparkle-shimmer { 0%, 100% { background-position: 50% 50%; } 25% { background-position: 100% 100%; } 75% { background-position: 0 0; } }
+@keyframes oloid-sparkle-glow { 0%, 100% { opacity: 0.06; transform: scale(0.85); } 37% { opacity: 0.14; transform: scale(1.15); } }
+
+/* ── 플로팅 바 ─────────────────────────────────────────────────────── */
+.oloid-floating-bar {
+  padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--oloid-background) 90%, transparent) 80%);
+}
+.oloid-floating-bar--fixed { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; }
+.oloid-floating-bar__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 50px;
+  padding: 0 16px;
+  border: 0.5px solid var(--oloid-floating-border);
+  border-radius: var(--oloid-radius-pill);
+  background: var(--oloid-background);
+  box-shadow: 0 0 12px var(--oloid-shadow);
+  color: var(--oloid-text-secondary);
+  cursor: pointer;
+  text-align: start;
+}
+.oloid-floating-bar__field > span:first-child { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.oloid-floating-bar__field > .oloid-icon { color: var(--oloid-primary); --oloid-icon-size: 22px; }
+
+/* ── 시트 ──────────────────────────────────────────────────────────── */
+.oloid-drag-handle {
+  width: 40px;
+  height: 4px;
+  margin: 12px auto;
+  border-radius: 2px;
+  background: var(--oloid-background-secondary);
+}
+
+.oloid-sheet-button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--oloid-background-secondary);
+  color: var(--oloid-sheet-icon);
+  cursor: pointer;
+  --oloid-icon-size: 18px;
+}
+.oloid-sheet-button:hover { filter: brightness(0.95); }
+.oloid-sheet-button:disabled { color: var(--oloid-text-secondary); cursor: default; filter: none; }
+
+.oloid-sheet-top-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--oloid-space-s2);
+  min-height: 42px;
+  padding: 8px 16px;
+  box-sizing: content-box;
+}
+.oloid-sheet-top-bar__title {
+  grid-column: 2;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-size: var(--oloid-text-headline-size);
+  font-weight: var(--oloid-text-headline-weight);
+}
+.oloid-sheet-top-bar__start { grid-column: 1; display: flex; gap: var(--oloid-space-s2); }
+.oloid-sheet-top-bar__end { grid-column: 3; display: flex; justify-content: flex-end; gap: var(--oloid-space-s2); }
+
+/* <dialog class="oloid-sheet">: 기본 바텀시트 */
+.oloid-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  margin: 0 auto;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border: 0.5px solid var(--oloid-background-secondary);
+  border-bottom: 0;
+  border-radius: var(--oloid-radius-sheet) var(--oloid-radius-sheet) 0 0;
+  background: var(--oloid-background);
+  color: var(--oloid-text-primary);
+  overflow: hidden;
+}
+.oloid-sheet[open] { display: flex; flex-direction: column; animation: oloid-sheet-in var(--oloid-motion-standard) var(--oloid-motion-enter); }
+.oloid-sheet::backdrop { background: rgb(0 0 0 / 0.54); animation: oloid-fade-in var(--oloid-motion-standard); }
+.oloid-sheet__body { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--oloid-space-s4) var(--oloid-space-s8); }
+.oloid-sheet--h70 { height: 70vh; }
+.oloid-sheet--h90 { height: 90vh; }
+
+/* <dialog class="oloid-sheet oloid-sheet--dialog">: 확인·정보 시트 */
+.oloid-sheet--dialog {
+  inset: auto 12px 24px 12px;
+  width: auto;
+  max-width: 520px;
+  border: 0;
+  border-radius: var(--oloid-radius-dialog);
+  box-shadow: 0 -5px 20px rgb(0 0 0 / 0.3);
+}
+.oloid-dialog__title {
+  margin: 0;
+  padding: 16px 24px;
+  font-size: var(--oloid-text-headline-size);
+  font-weight: var(--oloid-text-headline-weight);
+}
+.oloid-dialog__content {
+  margin: 0;
+  padding: 0 var(--oloid-space-sheet);
+  color: color-mix(in srgb, var(--oloid-text-primary) 70%, transparent);
+}
+.oloid-dialog__content ul { margin: 0; padding: 0; list-style: none; }
+.oloid-dialog__content li { position: relative; padding-left: 16px; margin-bottom: 8px; }
+.oloid-dialog__content li::before { content: "•"; position: absolute; left: 0; font-weight: 700; }
+.oloid-dialog__actions { padding: 24px; }
+
+.oloid-more-list { display: grid; gap: 8px; }
+.oloid-more-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 4px 16px;
+  border: 0;
+  border-radius: var(--oloid-radius-pill);
+  background: var(--oloid-surface);
+  color: var(--oloid-text-primary);
+  text-align: start;
+  --oloid-icon-size: 18px;
+}
+button.oloid-more-action, label.oloid-more-action { cursor: pointer; }
+button.oloid-more-action:hover, label.oloid-more-action:hover { filter: brightness(0.98); }
+.oloid-more-action--destructive { color: var(--oloid-danger); }
+.oloid-more-action:disabled, .oloid-more-action[aria-disabled="true"] { color: var(--oloid-text-secondary); cursor: default; }
+.oloid-more-action__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 0; }
+.oloid-more-action__title { font-weight: 700; }
+.oloid-more-action__description {
+  font-size: var(--oloid-text-caption-size);
+  line-height: var(--oloid-text-caption-line-height);
+  color: var(--oloid-text-secondary);
+}
+
+.oloid-more-panel { padding: 16px; border-radius: var(--oloid-radius-button); background: var(--oloid-surface); }
+.oloid-metadata-card { display: grid; gap: 8px; font-size: var(--oloid-text-caption-size); line-height: var(--oloid-text-caption-line-height); }
+.oloid-metadata-card__row { display: flex; align-items: center; gap: 8px; }
+.oloid-metadata-card__row > .oloid-icon { color: var(--oloid-text-secondary); --oloid-icon-size: 13px; }
+.oloid-metadata-card__label { flex: 2; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.oloid-metadata-card__value { flex: 3; min-width: 0; text-align: end; }
+
+/* ── 토스트 ────────────────────────────────────────────────────────── */
+.oloid-toast {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: 50%;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 40px);
+  padding: 10px 16px;
+  border-radius: 26px;
+  background: var(--oloid-toast-info-bg);
+  color: var(--oloid-toast-info-fg);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.2), 0 2px 2px rgb(0 0 0 / 0.14);
+  font-size: var(--oloid-text-caption-size);
+  font-weight: 600;
+  line-height: 1.25;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: oloid-toast-in var(--oloid-motion-fast) var(--oloid-motion-enter);
+  --oloid-icon-size: 16px;
+}
+.oloid-toast--success { background: var(--oloid-primary); color: #ffffff; }
+.oloid-toast--error { background: #e5484d; color: #ffffff; }
+.oloid-toast--warning { background: var(--oloid-warning); color: #ffffff; }
+.oloid-toast--static { position: static; transform: none; animation: none; display: inline-flex; }
+
+/* ── 드롭다운 ──────────────────────────────────────────────────────── */
+.oloid-dropdown { position: relative; display: inline-block; }
+.oloid-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--oloid-radius-control);
+  background: var(--oloid-surface);
+  color: var(--oloid-text-primary);
+  cursor: pointer;
+}
+.oloid-dropdown-trigger > .oloid-icon { color: var(--oloid-text-secondary); --oloid-icon-size: 12px; }
+.oloid-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 132px;
+  margin: 0;
+  padding: 4px 0;
+  border: 1px solid var(--oloid-border);
+  border-radius: var(--oloid-radius-button);
+  background: var(--oloid-background);
+  box-shadow: 0 0 12px var(--oloid-shadow);
+  list-style: none;
+}
+.oloid-dropdown-menu[hidden] { display: none; }
+.oloid-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin: 2px 6px;
+  padding: 0 6px;
+  border-radius: var(--oloid-radius-control);
+  color: var(--oloid-text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+  --oloid-icon-size: 14px;
+}
+.oloid-dropdown-item:hover, .oloid-dropdown-item:focus-visible { background: var(--oloid-divider); outline: none; }
+.oloid-dropdown-item[aria-selected="true"] { background: var(--oloid-background-secondary); }
+.oloid-dropdown-item[aria-disabled="true"] { color: var(--oloid-text-secondary); cursor: default; }
+
+/* ── 프로필 카드 ───────────────────────────────────────────────────── */
+.oloid-profile-card {
+  overflow: hidden;
+  border-radius: var(--oloid-radius-button);
+  background: var(--oloid-surface);
+}
+.oloid-profile-card--border-only { background: transparent; border: 1px solid var(--oloid-background-secondary); }
+.oloid-profile-card__header { display: flex; align-items: center; gap: 14px; padding: 18px; color: inherit; text-decoration: none; }
+a.oloid-profile-card__header:hover, button.oloid-profile-card__header:hover { background: var(--oloid-divider); }
+.oloid-profile-card__main { flex: 1; min-width: 0; }
+.oloid-profile-card__title-row { display: flex; align-items: center; gap: 6px; }
+.oloid-profile-card__title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 18px; font-weight: 700; }
+.oloid-profile-card__subtitle { margin-top: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; color: var(--oloid-text-secondary); }
+.oloid-profile-card__guest { display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+.oloid-profile-card__hint {
+  padding: 12px 16px;
+  border: 2px dashed color-mix(in srgb, var(--oloid-text-secondary) 72%, transparent);
+  border-radius: var(--oloid-radius-button);
+  color: var(--oloid-text-secondary);
+}
+.oloid-profile-card__footer { margin: 0 18px; padding: 14px 0 14px; border-top: 1px solid var(--oloid-divider); }
+.oloid-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--oloid-primary);
+  color: #ffffff;
+  font-weight: 700;
+  overflow: hidden;
+}
+.oloid-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ── 입력 ──────────────────────────────────────────────────────────── */
+.oloid-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: var(--oloid-radius-card);
+  background: var(--oloid-surface);
+  color: var(--oloid-text-primary);
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-input-size);
+  line-height: var(--oloid-text-input-line-height);
+  outline: none;
+  resize: vertical;
+}
+.oloid-input::placeholder { color: var(--oloid-text-secondary); }
+
+/* 포커스 shimmer: 감싼 요소에 포커스가 있거나 .is-active일 때 테두리가 흐른다. */
+.oloid-shimmer-border { position: relative; border-radius: var(--oloid-shimmer-radius, var(--oloid-radius-card)); }
+.oloid-shimmer-border::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.25px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--oloid-primary) 88%, transparent) 0%,
+    color-mix(in srgb, var(--oloid-primary) 88%, transparent) 40%,
+    rgb(255 255 255 / 0.98) 50%,
+    color-mix(in srgb, var(--oloid-primary) 88%, transparent) 60%,
+    color-mix(in srgb, var(--oloid-primary) 88%, transparent) 100%
+  ) 0 0 / 300% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+}
+.oloid-shimmer-border:focus-within::after, .oloid-shimmer-border.is-active::after {
+  opacity: 1;
+  animation: oloid-shimmer var(--oloid-motion-shimmer) linear infinite;
+}
+
+/* ── 모션 ──────────────────────────────────────────────────────────── */
+@keyframes oloid-fade-in { from { opacity: 0; } }
+@keyframes oloid-sheet-in { from { transform: translateY(100%); } }
+@keyframes oloid-toast-in { from { opacity: 0; transform: translate(-50%, -12px); } }
+@keyframes oloid-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .oloid-sheet[open], .oloid-sheet::backdrop, .oloid-toast,
+  .oloid-ai-sparkle--animated, .oloid-ai-sparkle--animated::after { animation: none; }
+  .oloid-ai-sparkle--animated::before { display: none; }
+  .oloid-shimmer-border:focus-within::after, .oloid-shimmer-border.is-active::after {
+    animation: none;
+    background: color-mix(in srgb, var(--oloid-primary) 90%, transparent);
+  }
+}

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oloid 웹 컴포넌트</title>
+  <meta name="description" content="Oloid 디자인 시스템의 HTML/CSS 버전. 토큰은 Flutter 패키지의 Dart 토큰에서 자동 생성된다.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%23536dfe'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="oloid.css">
+  <style>
+    /* 이 페이지(문서) 전용 스타일. 컴포넌트 스타일은 oloid.css에 있다. */
+    body { margin: 0; background: var(--oloid-surface); min-height: 100vh; }
+    .doc-header {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+      padding: 14px 24px;
+      background: color-mix(in srgb, var(--oloid-background) 92%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--oloid-divider);
+    }
+    .doc-brand { display: flex; align-items: baseline; gap: 10px; margin-right: auto; }
+    .doc-brand h1 { margin: 0; font-size: 24px; font-weight: 800; }
+    .doc-brand span { color: var(--oloid-text-secondary); font-size: 13px; }
+    .doc-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+    .doc-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--oloid-surface); }
+    .doc-seg button {
+      height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: none;
+      color: var(--oloid-text-primary); font-size: 13px; cursor: pointer; opacity: 0.6;
+    }
+    .doc-seg button[aria-pressed="true"] { background: var(--oloid-background); opacity: 1; font-weight: 600; box-shadow: 0 1px 3px var(--oloid-shadow); }
+    .doc-dots { display: flex; gap: 6px; }
+    .doc-dots button {
+      width: 26px; height: 26px; padding: 3px; border: 2px solid transparent; border-radius: 50%;
+      background: var(--c) content-box; cursor: pointer;
+    }
+    .doc-dots button[aria-pressed="true"] { border-color: var(--oloid-text-primary); }
+    .doc-link { color: var(--oloid-primary); font-size: 14px; font-weight: 600; text-decoration: none; }
+    .doc-link:hover { text-decoration: underline; }
+
+    .doc-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 32px; max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .doc-nav { position: sticky; top: 88px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
+    .doc-nav a { padding: 7px 10px; border-radius: 8px; color: var(--oloid-text-primary); font-size: 14px; text-decoration: none; opacity: 0.75; }
+    .doc-nav a:hover { background: var(--oloid-background); opacity: 1; }
+
+    .doc-section { margin-bottom: 48px; scroll-margin-top: 88px; }
+    .doc-section > h2 { margin: 0 0 6px; font-size: 26px; font-weight: 700; }
+    .doc-section > p { margin: 0 0 16px; max-width: 68ch; color: color-mix(in srgb, var(--oloid-text-primary) 70%, transparent); }
+    .doc-section code, .doc-section > p code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; padding: 1px 5px; border-radius: 5px; background: var(--oloid-background-secondary); }
+    .doc-demo {
+      position: relative;
+      padding: 20px;
+      border-radius: 16px 16px 0 0;
+      background: var(--oloid-background);
+      border: 1px solid var(--oloid-divider);
+    }
+    .doc-demo--flush { padding: 0; overflow: hidden; }
+    .doc-demo--narrow > * { max-width: 420px; }
+    .doc-stack { display: flex; flex-direction: column; gap: 12px; }
+    .doc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .doc-code {
+      margin: 0 0 0; border: 1px solid var(--oloid-divider); border-top: 0; border-radius: 0 0 16px 16px;
+      background: color-mix(in srgb, var(--oloid-background) 60%, var(--oloid-surface));
+    }
+    .doc-code summary {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 16px; cursor: pointer; font-size: 13px; color: color-mix(in srgb, var(--oloid-text-primary) 65%, transparent); list-style: none;
+    }
+    .doc-code summary::-webkit-details-marker { display: none; }
+    .doc-code summary::before { content: "HTML 보기"; }
+    .doc-code[open] summary::before { content: "HTML 접기"; }
+    .doc-code pre { margin: 0; padding: 0 16px 16px; overflow-x: auto; font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .doc-copy { height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--oloid-background-secondary); font-size: 12px; cursor: pointer; }
+    .doc-start pre {
+      margin: 0; padding: 16px; overflow-x: auto; border-radius: 16px;
+      background: var(--oloid-background); border: 1px solid var(--oloid-divider);
+      font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .doc-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+    .doc-swatch { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .doc-swatch i { height: 56px; border-radius: 12px; border: 1px solid var(--oloid-divider); background: var(--v); }
+    .doc-swatch b { font-weight: 600; }
+    .doc-swatch span { color: color-mix(in srgb, var(--oloid-text-primary) 55%, transparent); font-family: ui-monospace, Menlo, monospace; font-size: 11px; word-break: break-all; }
+    .doc-type > div { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--oloid-divider); }
+    .doc-type small { width: 120px; flex: none; color: color-mix(in srgb, var(--oloid-text-primary) 55%, transparent); font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+    .doc-phone { position: relative; height: 260px; overflow: hidden; border-radius: 16px; background: var(--oloid-background); }
+    .doc-phone .oloid-floating-bar { position: absolute; left: 0; right: 0; bottom: 0; }
+    .doc-note { padding: 16px; border-radius: 16px; background: var(--oloid-background); border: 1px dashed var(--oloid-border); }
+
+    @media (max-width: 900px) {
+      .doc-layout { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+      .doc-nav { position: static; flex-direction: row; overflow-x: auto; gap: 4px; padding-bottom: 4px; }
+      .doc-nav a { flex: none; background: var(--oloid-background); }
+      .doc-header { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body class="oloid">
+  <header class="doc-header">
+    <div class="doc-brand">
+      <h1>Oloid</h1>
+      <span>웹(HTML/CSS) 컴포넌트</span>
+    </div>
+    <div class="doc-controls">
+      <a class="doc-link" href="../">Flutter 쇼케이스 →</a>
+      <div class="doc-seg" role="group" aria-label="테마">
+        <button type="button" data-theme-choice="system">시스템</button>
+        <button type="button" data-theme-choice="light">라이트</button>
+        <button type="button" data-theme-choice="dark">다크</button>
+      </div>
+      <div class="doc-dots" role="group" aria-label="브랜드 색"></div>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <nav class="doc-nav" aria-label="섹션"></nav>
+    <main>
+
+      <section class="doc-section doc-start" id="start" data-title="시작하기">
+        <h2>시작하기</h2>
+        <p>CSS와 JS 파일 하나씩만 넣으면 됩니다. 색·간격·글꼴 값은 Flutter 패키지의 Dart 토큰에서 자동으로 만든 <code>oloid-tokens.css</code>에서 오므로, 앱과 웹이 같은 값을 씁니다. 라이트·다크는 시스템 설정을 따르고, <code>data-oloid-theme="dark"</code>로 페이지 일부에만 강제할 수도 있습니다.</p>
+        <pre>&lt;link rel="stylesheet" href="css/oloid.css"&gt;   &lt;!-- oloid-tokens.css와 ../fonts/를 함께 둔다 --&gt;
+&lt;script src="css/oloid.js" defer&gt;&lt;/script&gt;      &lt;!-- 시트·드롭다운·토스트를 쓸 때만 --&gt;
+
+&lt;body class="oloid"&gt;                             &lt;!-- 글꼴·배경·글자색 기본값 --&gt;
+&lt;style&gt; :root { --oloid-primary: #14b8a6; } &lt;/style&gt;   &lt;!-- 앱마다 브랜드 색 --&gt;</pre>
+      </section>
+
+      <section class="doc-section" id="colors" data-title="색상">
+        <h2>색상</h2>
+        <p>색은 상태나 메타데이터 종류를 알릴 때만 씁니다. 모든 값은 <code>var(--oloid-이름)</code>으로 쓸 수 있고, 아래 값은 현재 테마에서 읽은 것입니다.</p>
+        <div class="doc-demo doc-swatches" id="swatches" data-no-code></div>
+      </section>
+
+      <section class="doc-section" id="type" data-title="타이포그래피">
+        <h2>타이포그래피</h2>
+        <p>Pretendard 하나로 크기보다 굵기와 투명도로 위계를 만듭니다. 클래스에는 색이 없으니 필요한 곳에서 붙입니다.</p>
+        <div class="doc-demo doc-type">
+          <div><small>.oloid-text-title</small><span class="oloid-text-title">title 28</span></div>
+          <div><small>.oloid-text-sub-title</small><span class="oloid-text-sub-title">subTitle 22</span></div>
+          <div><small>.oloid-text-headline</small><span class="oloid-text-headline">headline 17</span></div>
+          <div><small>.oloid-text-body</small><span class="oloid-text-body">body 15 — 본문과 리스트, 일반 UI 문구</span></div>
+          <div><small>.oloid-text-body-strong</small><span class="oloid-text-body-strong">bodyStrong 15</span></div>
+          <div><small>.oloid-text-caption</small><span class="oloid-text-caption">caption 13 — 시간, 메타데이터</span></div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="headers" data-title="헤더">
+        <h2>헤더</h2>
+        <p>최상위 화면은 <code>.oloid-page-title</code>, 하위 페이지는 뒤로가기가 있는 <code>.oloid-subpage-header</code>, 설정형 화면의 구획은 <code>.oloid-section-header</code>를 씁니다.</p>
+        <div class="doc-demo doc-demo--flush">
+          <div class="oloid-page-title">
+            <h1 class="oloid-page-title__text">기록</h1>
+            <button class="oloid-sheet-button" type="button" aria-label="검색"><span class="oloid-icon oloid-icon--search"></span></button>
+          </div>
+          <div class="oloid-subpage-header">
+            <button class="oloid-subpage-header__back" type="button" aria-label="뒤로"><span class="oloid-icon oloid-icon--chevron-left"></span></button>
+            <h1 class="oloid-subpage-header__title">알림 설정</h1>
+          </div>
+          <h2 class="oloid-section-header">일반</h2>
+        </div>
+      </section>
+
+      <section class="doc-section" id="list" data-title="리스트와 메타데이터">
+        <h2>리스트와 메타데이터</h2>
+        <p>기록은 카드 대신 흰 row와 얇은 구분선으로 나눕니다. 메타데이터 chip은 의미 색 15% 면에 작게 붙입니다.</p>
+        <div class="doc-demo doc-demo--flush">
+          <a class="oloid-list-row" href="#list">
+            <div class="oloid-meta">3분 전</div>
+            <div style="margin: 2px 0 8px">비 오는 날 성수동에서 민지랑 커피 마셨다.</div>
+            <div class="oloid-chips">
+              <span class="oloid-chip">#카페</span>
+              <span class="oloid-chip oloid-chip--person">@민지</span>
+              <span class="oloid-chip oloid-chip--location"><span class="oloid-icon oloid-icon--location"></span>성수동</span>
+              <span class="oloid-chip oloid-chip--date">12월 19일</span>
+            </div>
+          </a>
+          <div class="oloid-list-row">구분선은 얇고 낮은 투명도로 둔다.</div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="settings" data-title="설정과 패널">
+        <h2>설정과 패널</h2>
+        <p><code>.oloid-setting-row</code>는 링크·버튼·label 어느 요소로도 쓸 수 있습니다. 스위치는 체크박스에 <code>.oloid-switch</code>만 붙입니다.</p>
+        <div class="doc-demo doc-demo--flush" style="padding-bottom: 16px">
+          <a class="oloid-setting-row" href="#settings">
+            <span class="oloid-icon oloid-icon--bell"></span>
+            <span class="oloid-setting-row__text"><span class="oloid-setting-row__title">알림</span><span class="oloid-setting-row__subtitle">매일 밤 9시</span></span>
+            <span class="oloid-icon oloid-icon--chevron-right"></span>
+          </a>
+          <label class="oloid-setting-row">
+            <span class="oloid-icon oloid-icon--contrast"></span>
+            <span class="oloid-setting-row__text"><span class="oloid-setting-row__title">다크 모드</span><span class="oloid-setting-row__subtitle">시스템 설정을 따름</span></span>
+            <input class="oloid-switch" type="checkbox" checked>
+          </label>
+          <div class="oloid-panel" style="margin: 8px 16px 0">
+            <div class="oloid-text-caption" style="color: var(--oloid-text-secondary)">이번 주 기록</div>
+            <div class="oloid-text-title">12</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="buttons" data-title="버튼">
+        <h2>버튼</h2>
+        <p>기본은 가로를 꽉 채웁니다. 나란히 둘 때는 <code>.oloid-button-row</code>, 글자 폭만큼은 <code>--inline</code>, 낮은 버튼은 <code>--dense</code>.</p>
+        <div class="doc-demo doc-demo--narrow doc-stack">
+          <button class="oloid-button" type="button">저장</button>
+          <div class="oloid-button-row">
+            <button class="oloid-button oloid-button--secondary" type="button">취소</button>
+            <button class="oloid-button oloid-button--destructive" type="button">삭제</button>
+          </div>
+          <div class="doc-row">
+            <button class="oloid-button oloid-button--tonal oloid-button--inline oloid-button--dense" type="button"><span class="oloid-icon oloid-icon--share"></span>공유</button>
+            <button class="oloid-button oloid-button--inline oloid-button--dense" type="button">dense</button>
+            <button class="oloid-button oloid-button--inline oloid-button--dense" type="button" disabled>비활성</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="ai" data-title="AI">
+        <h2>AI</h2>
+        <p>AI 보조 면은 조용한 그라데이션 카드입니다. 일반 카드에는 쓰지 않습니다. 별 아이콘은 <code>--animated</code>로 은은하게 움직이며, 동작 줄이기 설정이 켜져 있으면 멈춥니다.</p>
+        <div class="doc-demo doc-demo--narrow doc-stack">
+          <div class="oloid-ai-card oloid-ai-answer-card">
+            <span class="oloid-ai-sparkle oloid-ai-sparkle--animated"></span>
+            <div>지난주 기록에서 운동한 날은 3일이에요. 화요일과 목요일에 주로 달렸어요.</div>
+          </div>
+          <div class="doc-stack" style="align-items: flex-start; gap: 8px">
+            <button class="oloid-ai-bubble" type="button">이번 달은 몇 번 달렸어?</button>
+            <button class="oloid-ai-bubble" type="button">가장 오래 달린 날은?</button>
+          </div>
+          <div class="doc-row">
+            <span class="oloid-ai-sparkle"></span>
+            <span class="oloid-ai-sparkle oloid-ai-sparkle--animated" style="--oloid-icon-size: 24px"></span>
+            <span class="oloid-ai-sparkle oloid-ai-sparkle--animated" style="--oloid-icon-size: 32px"></span>
+            <span class="oloid-ai-sparkle oloid-ai-sparkle--solid" style="--oloid-icon-size: 24px; color: var(--oloid-todo)"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="empty" data-title="빈 상태">
+        <h2>빈 상태</h2>
+        <p>짧은 보조 문구 하나로 둡니다. 남은 영역 가운데에 둘 때는 <code>--fill</code>.</p>
+        <div class="doc-demo">
+          <div class="oloid-empty-state">
+            <span class="oloid-icon oloid-icon--inbox"></span>
+            <span>아직 기록이 없어요</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="sheets" data-title="시트">
+        <h2>시트</h2>
+        <p>시트는 <code>&lt;dialog&gt;</code>입니다. <code>data-oloid-open="아이디"</code>로 열고 <code>data-oloid-close</code>로 닫습니다. 배경을 누르면 닫히고, 스크립트에서는 <code>await Oloid.openSheet(id)</code>로 결과(<code>returnValue</code>)를 받습니다.</p>
+        <div class="doc-demo">
+          <div class="doc-row">
+            <button class="oloid-button oloid-button--inline oloid-button--dense" type="button" data-oloid-open="demo-sheet">새 기록</button>
+            <button class="oloid-button oloid-button--inline oloid-button--dense oloid-button--secondary" type="button" data-oloid-open="demo-more">더 보기</button>
+            <button class="oloid-button oloid-button--inline oloid-button--dense oloid-button--destructive" type="button" data-oloid-open="demo-confirm">삭제 확인</button>
+            <button class="oloid-button oloid-button--inline oloid-button--dense oloid-button--tonal" type="button" data-oloid-open="demo-info">안내</button>
+          </div>
+
+          <dialog class="oloid-sheet oloid-sheet--h70" id="demo-sheet" aria-label="새 기록">
+            <div class="oloid-drag-handle"></div>
+            <div class="oloid-sheet-top-bar">
+              <div class="oloid-sheet-top-bar__start">
+                <button class="oloid-sheet-button" type="button" data-oloid-close aria-label="닫기"><span class="oloid-icon oloid-icon--close"></span></button>
+              </div>
+              <h2 class="oloid-sheet-top-bar__title">새 기록</h2>
+              <div class="oloid-sheet-top-bar__end">
+                <button class="oloid-sheet-button" type="button" data-oloid-close="save" aria-label="저장"><span class="oloid-icon oloid-icon--check"></span></button>
+              </div>
+            </div>
+            <div class="oloid-sheet__body">
+              <textarea class="oloid-input" rows="4" placeholder="지금 떠오른 걸 남겨보세요"></textarea>
+            </div>
+          </dialog>
+
+          <dialog class="oloid-sheet" id="demo-more" aria-label="더 보기">
+            <div class="oloid-drag-handle"></div>
+            <div class="oloid-sheet-top-bar">
+              <div class="oloid-sheet-top-bar__start">
+                <button class="oloid-sheet-button" type="button" data-oloid-close aria-label="닫기"><span class="oloid-icon oloid-icon--close"></span></button>
+              </div>
+              <h2 class="oloid-sheet-top-bar__title">더 보기</h2>
+            </div>
+            <div class="oloid-sheet__body oloid-more-list">
+              <button class="oloid-more-action" type="button">
+                <span class="oloid-icon oloid-icon--pin"></span>
+                <span class="oloid-more-action__text"><span class="oloid-more-action__title">고정하기</span><span class="oloid-more-action__description">목록 맨 위에 보여요</span></span>
+                <span class="oloid-icon oloid-icon--chevron-right"></span>
+              </button>
+              <label class="oloid-more-action">
+                <span class="oloid-icon oloid-icon--bell"></span>
+                <span class="oloid-more-action__text"><span class="oloid-more-action__title">알림 받기</span></span>
+                <input class="oloid-switch" type="checkbox">
+              </label>
+              <div class="oloid-more-panel oloid-metadata-card">
+                <div class="oloid-metadata-card__row"><span class="oloid-icon oloid-icon--calendar"></span><span class="oloid-metadata-card__label">만든 날</span><span class="oloid-metadata-card__value">2026년 12월 19일</span></div>
+                <div class="oloid-metadata-card__row"><span class="oloid-icon oloid-icon--edit"></span><span class="oloid-metadata-card__label">고친 날</span><span class="oloid-metadata-card__value">3분 전</span></div>
+                <div class="oloid-metadata-card__row"><span class="oloid-icon oloid-icon--location"></span><span class="oloid-metadata-card__label">장소</span><span class="oloid-metadata-card__value">성수동</span></div>
+              </div>
+              <button class="oloid-more-action oloid-more-action--destructive" type="button">
+                <span class="oloid-icon oloid-icon--delete"></span>
+                <span class="oloid-more-action__text"><span class="oloid-more-action__title">삭제</span></span>
+              </button>
+            </div>
+          </dialog>
+
+          <dialog class="oloid-sheet oloid-sheet--dialog" id="demo-confirm" aria-label="삭제 확인">
+            <div class="oloid-drag-handle"></div>
+            <h2 class="oloid-dialog__title">기록을 삭제할까요?</h2>
+            <p class="oloid-dialog__content">삭제한 기록은 되돌릴 수 없어요.</p>
+            <div class="oloid-dialog__actions oloid-button-row">
+              <button class="oloid-button oloid-button--secondary" type="button" data-oloid-close="cancel">취소</button>
+              <button class="oloid-button oloid-button--destructive" type="button" data-oloid-close="confirm">삭제</button>
+            </div>
+          </dialog>
+
+          <dialog class="oloid-sheet oloid-sheet--dialog" id="demo-info" aria-label="안내">
+            <div class="oloid-drag-handle"></div>
+            <h2 class="oloid-dialog__title">동기화 안내</h2>
+            <div class="oloid-dialog__content">
+              <ul>
+                <li>로그인하면 기기를 바꿔도 기록이 남아요.</li>
+                <li>오프라인에서 쓴 기록은 연결되면 올라가요.</li>
+              </ul>
+            </div>
+            <div class="oloid-dialog__actions">
+              <button class="oloid-button" type="button" data-oloid-close>확인</button>
+            </div>
+          </dialog>
+        </div>
+      </section>
+
+      <section class="doc-section" id="toast" data-title="토스트">
+        <h2>토스트</h2>
+        <p><code>Oloid.toast('메시지', { tone })</code>로 위쪽에 2초간 띄웁니다. tone은 <code>info</code>, <code>success</code>, <code>error</code>, <code>warning</code>.</p>
+        <div class="doc-demo doc-stack">
+          <div class="doc-row">
+            <button class="oloid-button oloid-button--inline oloid-button--dense oloid-button--secondary" type="button" onclick="Oloid.toast('복사했어요')">info</button>
+            <button class="oloid-button oloid-button--inline oloid-button--dense oloid-button--secondary" type="button" onclick="Oloid.toast('저장했어요', { tone: 'success' })">success</button>
+            <button class="oloid-button oloid-button--inline oloid-button--dense oloid-button--secondary" type="button" onclick="Oloid.toast('저장하지 못했어요', { tone: 'error' })">error</button>
+            <button class="oloid-button oloid-button--inline oloid-button--dense oloid-button--secondary" type="button" onclick="Oloid.toast('잠시 후 다시 시도해요', { tone: 'warning' })">warning</button>
+          </div>
+          <div class="doc-row">
+            <div class="oloid-toast oloid-toast--static"><span class="oloid-icon oloid-icon--info"></span>복사했어요</div>
+            <div class="oloid-toast oloid-toast--static oloid-toast--success"><span class="oloid-icon oloid-icon--check"></span>저장했어요</div>
+            <div class="oloid-toast oloid-toast--static oloid-toast--error"><span class="oloid-icon oloid-icon--close"></span>저장하지 못했어요</div>
+            <div class="oloid-toast oloid-toast--static oloid-toast--warning"><span class="oloid-icon oloid-icon--schedule"></span>잠시 후 다시 시도해요</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="dropdown" data-title="드롭다운">
+        <h2>드롭다운</h2>
+        <p>방향키·Enter·Esc로 조작할 수 있습니다. 고르면 <code>oloid-change</code> 이벤트(<code>detail.value</code>)가 납니다.</p>
+        <div class="doc-demo" style="min-height: 240px">
+          <div class="oloid-dropdown">
+            <button class="oloid-dropdown-trigger" type="button"><span data-oloid-label>최신순</span><span class="oloid-icon oloid-icon--expand-more"></span></button>
+            <ul class="oloid-dropdown-menu">
+              <li class="oloid-dropdown-item" data-value="recent" aria-selected="true">최신순</li>
+              <li class="oloid-dropdown-item" data-value="old">오래된순</li>
+              <li class="oloid-dropdown-item" data-value="edited">수정한 순</li>
+              <li class="oloid-dropdown-item" aria-disabled="true">중요도순</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="profile" data-title="프로필 카드">
+        <h2>프로필 카드</h2>
+        <p>아바타와 배지, 하단 요약은 자유롭게 넣습니다. 로그인 전에는 점선 안내(<code>__guest</code>)를 씁니다.</p>
+        <div class="doc-demo doc-demo--narrow doc-stack">
+          <div class="oloid-profile-card">
+            <a class="oloid-profile-card__header" href="#profile">
+              <span class="oloid-avatar">L</span>
+              <span class="oloid-profile-card__main">
+                <span class="oloid-profile-card__title-row"><span class="oloid-profile-card__title">루체</span><span class="oloid-chip">#Google</span></span>
+                <span class="oloid-profile-card__subtitle" style="display: block">luce@luceforge.app</span>
+              </span>
+            </a>
+            <div class="oloid-profile-card__footer oloid-text-caption">기록 128개</div>
+          </div>
+          <div class="oloid-profile-card oloid-profile-card--border-only">
+            <div class="oloid-profile-card__guest">
+              <span class="oloid-profile-card__title">로그인하고 기록을 동기화하세요</span>
+              <span class="oloid-profile-card__hint">기기를 바꿔도 기록이 그대로 남아요</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="input" data-title="입력과 shimmer">
+        <h2>입력과 shimmer</h2>
+        <p><code>.oloid-shimmer-border</code>로 감싸면 안쪽에 포커스가 있을 때 테두리가 흐릅니다. 항상 켜려면 <code>.is-active</code>.</p>
+        <div class="doc-demo doc-demo--narrow">
+          <div class="oloid-shimmer-border">
+            <input class="oloid-input" placeholder="눌러서 포커스를 주세요">
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="floating" data-title="플로팅 바">
+        <h2>플로팅 바</h2>
+        <p>화면 하단의 입력·검색 진입점입니다. 실제 페이지에서는 <code>--fixed</code>를 붙여 아래에 고정합니다.</p>
+        <div class="doc-demo doc-demo--flush">
+          <div class="doc-phone">
+            <div class="oloid-list-row">오늘 점심은 김치찌개</div>
+            <div class="oloid-list-row">비 오는 날의 기록을 다시 꺼냈어요</div>
+            <div class="oloid-list-row">주말에 볼 영화 목록</div>
+            <div class="oloid-list-row">책 반납하기</div>
+            <div class="oloid-floating-bar">
+              <button class="oloid-floating-bar__field" type="button" data-oloid-open="demo-sheet"><span>지금 떠오른 걸 남겨보세요</span><span class="oloid-icon oloid-icon--add"></span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="flutter-only" data-title="Flutter 전용">
+        <h2>Flutter 전용</h2>
+        <div class="doc-note">캘린더 피커(날짜·시간·기간), 사진 뷰어(핀치 확대), 당겨서 닫기 진행 표시는 아직 Flutter 패키지에만 있습니다. <a class="doc-link" href="../">Flutter 쇼케이스</a>에서 볼 수 있습니다.</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="oloid.js"></script>
+  <script>
+  {
+    const root = document.documentElement;
+    const store = {
+      get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+      set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+    };
+
+    // 섹션 목차
+    const nav = document.querySelector('.doc-nav');
+    for (const s of document.querySelectorAll('.doc-section')) {
+      const a = document.createElement('a');
+      a.href = '#' + s.id;
+      a.textContent = s.dataset.title;
+      nav.append(a);
+    }
+
+    // 데모 마크업을 그대로 코드 예시로 보여준다(같은 HTML을 두 번 쓰지 않는다).
+    const dedent = (html) => {
+      const lines = html.replace(/^\n+|\s+$/g, '').split('\n');
+      const pad = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
+      return lines.map((l) => l.slice(pad)).join('\n');
+    };
+    for (const demo of document.querySelectorAll('.doc-demo:not([data-no-code])')) {
+      const details = document.createElement('details');
+      details.className = 'doc-code';
+      const summary = document.createElement('summary');
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'doc-copy';
+      copy.textContent = '복사';
+      const pre = document.createElement('pre');
+      const code = dedent(demo.innerHTML.replace(/ class="doc-[^"]*"/g, ''));
+      pre.textContent = code;
+      copy.addEventListener('click', async (e) => {
+        e.preventDefault();
+        try { await navigator.clipboard.writeText(code); Oloid.toast('복사했어요', { tone: 'success' }); }
+        catch { Oloid.toast('복사하지 못했어요', { tone: 'error' }); }
+      });
+      summary.append(copy);
+      details.append(summary, pre);
+      demo.after(details);
+    }
+
+    // 색상 견본: 현재 테마의 계산값을 읽는다.
+    const colorNames = ['primary', 'background', 'background-secondary', 'surface', 'text-primary', 'text-secondary',
+      'border', 'divider', 'person', 'location', 'date', 'favorite', 'danger', 'todo', 'positive', 'warning'];
+    const swatches = document.getElementById('swatches');
+    const drawSwatches = () => {
+      const cs = getComputedStyle(root);
+      swatches.innerHTML = '';
+      for (const n of colorNames) {
+        const v = cs.getPropertyValue('--oloid-' + n).trim();
+        const el = document.createElement('div');
+        el.className = 'doc-swatch';
+        const i = document.createElement('i');
+        i.style.setProperty('--v', `var(--oloid-${n})`);
+        const b = document.createElement('b');
+        b.textContent = n;
+        const span = document.createElement('span');
+        span.textContent = v;
+        el.append(i, b, span);
+        swatches.append(el);
+      }
+    };
+
+    // 테마
+    const themeButtons = document.querySelectorAll('[data-theme-choice]');
+    const setTheme = (t) => {
+      if (t === 'system') root.removeAttribute('data-oloid-theme');
+      else root.setAttribute('data-oloid-theme', t);
+      themeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === t)));
+      store.set('oloid-doc-theme', t);
+      drawSwatches();
+    };
+    themeButtons.forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeChoice)));
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawSwatches);
+
+    // 브랜드 색
+    const brands = [['기본', '#536dfe'], ['블루', '#3b82f6'], ['틸', '#14b8a6'], ['그린', '#22c55e'], ['오렌지', '#f97316'], ['핑크', '#ec4899']];
+    const dots = document.querySelector('.doc-dots');
+    const setBrand = (hex) => {
+      root.style.setProperty('--oloid-primary', hex);
+      dots.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hex === hex)));
+      store.set('oloid-doc-brand', hex);
+      drawSwatches();
+    };
+    for (const [name, hex] of brands) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.hex = hex;
+      b.style.setProperty('--c', hex);
+      b.setAttribute('aria-label', name);
+      b.title = name;
+      b.addEventListener('click', () => setBrand(hex));
+      dots.append(b);
+    }
+
+    setTheme(store.get('oloid-doc-theme') || 'system');
+    setBrand(store.get('oloid-doc-brand') || brands[0][1]);
+  }
+  </script>
+</body>
+</html>
