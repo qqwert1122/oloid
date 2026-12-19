@@ -37,6 +37,8 @@ jobs:
             --base-href "/${{ github.event.repository.name }}/"
           # 디버그 심볼·소스맵은 배포에 필요 없다.
           find build/web \( -name '*.symbols' -o -name '*.map' \) -delete
+          # 일반 웹(HTML/CSS) 버전을 /css/에 함께 올린다. 폰트는 ../fonts/로 참조한다.
+          cp -r ../css ../fonts build/web/
 
       - uses: actions/upload-pages-artifact@v3
         with:

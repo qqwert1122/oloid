@@ -415,6 +415,29 @@ cd example && flutter run -d chrome
 cd example && flutter build web --release --no-web-resources-cdn
 ```
 
+### 일반 웹(HTML/CSS)에서 쓰기
+
+Flutter가 아닌 웹 페이지용으로 `css/`에 같은 디자인을 HTML/CSS로 옮겨 두었다. 문서와 예제는 https://qqwert1122.github.io/oloid/css/ 에서 본다.
+
+- `css/oloid-tokens.css`: 색·간격·radius·타이포그래피 CSS 변수와 Pretendard `@font-face`. **직접 고치지 않는다.** `test/web_tokens_test.dart`가 Dart 토큰에서 만들고, 값이 어긋나면 테스트가 실패한다.
+- `css/oloid.css`: 컴포넌트 스타일. 클래스 이름은 위젯 이름을 따른다(`OloidButton` → `.oloid-button`). 위젯 모양을 바꾸면 여기도 함께 바꾼다.
+- `css/oloid.js`: 시트(`<dialog>`), 드롭다운, 토스트 동작. 의존성 없음.
+- `css/index.html`: 문서 페이지. 예제 HTML 코드는 데모 마크업에서 자동으로 보여주므로 데모만 고치면 된다.
+
+```html
+<link rel="stylesheet" href="css/oloid.css">  <!-- oloid-tokens.css와 ../fonts/를 함께 둔다 -->
+<script src="css/oloid.js" defer></script>
+<body class="oloid">
+```
+
+토큰을 바꾼 뒤에는 CSS 변수도 갱신한다.
+
+```bash
+flutter test --update-goldens test/web_tokens_test.dart
+```
+
+캘린더 피커, 사진 뷰어, 당겨 닫기 진행 표시는 아직 Flutter에만 있다.
+
 릴리스는 `pubspec.yaml`의 version과 `CHANGELOG.md`를 올리고 같은 이름의 태그(`v0.2.0`)를 push한다. 각 앱은 `ref`를 새 태그로 바꾼 뒤 `flutter pub upgrade oloid`을 실행한다. 토큰 이름을 바꾸거나 지우는 변경은 minor 버전을 올리고 CHANGELOG에 옮기는 방법을 적는다.
 
 ## 원칙 요약

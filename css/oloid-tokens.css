@@ -1,0 +1,254 @@
+/* 자동 생성 파일: 직접 고치지 않는다.
+ * 원본은 lib/src/tokens/*.dart이고, test/web_tokens_test.dart가 만든다.
+ * 갱신: flutter test --update-goldens test/web_tokens_test.dart */
+
+@font-face {
+  font-family: "Pretendard";
+  src: url("../fonts/Pretendard-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("../fonts/Pretendard-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("../fonts/Pretendard-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("../fonts/Pretendard-ExtraBold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --oloid-primary: #536dfe;
+  --oloid-font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --oloid-radius-xs: 4px;
+  --oloid-radius-chip: 6px;
+  --oloid-radius-control: 8px;
+  --oloid-radius-card: 12px;
+  --oloid-radius-button: 16px;
+  --oloid-radius-sheet: 20px;
+  --oloid-radius-pill: 24px;
+  --oloid-radius-dialog: 32px;
+  --oloid-space-s1: 4px;
+  --oloid-space-s2: 8px;
+  --oloid-space-s3: 12px;
+  --oloid-space-s4: 16px;
+  --oloid-space-s5: 20px;
+  --oloid-space-s6: 24px;
+  --oloid-space-s8: 32px;
+  --oloid-space-screen: 16px;
+  --oloid-space-row: 16px;
+  --oloid-space-sheet: 24px;
+  --oloid-space-indent: 24px;
+  --oloid-icon-metadata: 12px;
+  --oloid-icon-row: 16px;
+  --oloid-icon-nav: 24px;
+  --oloid-icon-picker: 24px;
+  --oloid-motion-fast: 250ms;
+  --oloid-motion-standard: 300ms;
+  --oloid-motion-shimmer: 1800ms;
+  --oloid-motion-number: 1000ms;
+  --oloid-motion-toast: 2000ms;
+  --oloid-motion-enter: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --oloid-text-large-title-size: 34px;
+  --oloid-text-large-title-weight: 700;
+  --oloid-text-large-title-line-height: normal;
+  --oloid-text-title-size: 28px;
+  --oloid-text-title-weight: 700;
+  --oloid-text-title-line-height: normal;
+  --oloid-text-sub-title-size: 22px;
+  --oloid-text-sub-title-weight: 700;
+  --oloid-text-sub-title-line-height: normal;
+  --oloid-text-headline-size: 17px;
+  --oloid-text-headline-weight: 600;
+  --oloid-text-headline-line-height: normal;
+  --oloid-text-body-size: 15px;
+  --oloid-text-body-weight: 400;
+  --oloid-text-body-line-height: 1.4;
+  --oloid-text-body-strong-size: 15px;
+  --oloid-text-body-strong-weight: 600;
+  --oloid-text-body-strong-line-height: 1.4;
+  --oloid-text-input-size: 16px;
+  --oloid-text-input-weight: 400;
+  --oloid-text-input-line-height: 1.5;
+  --oloid-text-caption-size: 13px;
+  --oloid-text-caption-weight: 400;
+  --oloid-text-caption-line-height: 1.4;
+  --oloid-text-caption-strong-size: 13px;
+  --oloid-text-caption-strong-weight: 600;
+  --oloid-text-caption-strong-line-height: 1.4;
+  --oloid-text-tab-size: 16px;
+  --oloid-text-tab-weight: 500;
+  --oloid-text-tab-line-height: normal;
+  --oloid-text-button-size: 15px;
+  --oloid-text-button-weight: 600;
+  --oloid-text-button-line-height: normal;
+}
+
+:root, [data-oloid-theme="light"] {
+  color-scheme: light;
+  --oloid-background: #ffffff;
+  --oloid-background-secondary: #ebebeb;
+  --oloid-surface: #f7f7f7;
+  --oloid-text-primary: #333333;
+  --oloid-text-secondary: #bbbbbb;
+  --oloid-border: #d6d6d6;
+  --oloid-shadow: rgb(51 51 51 / 0.102);
+  --oloid-divider: rgb(235 235 235 / 0.502);
+  --oloid-person: #448aff;
+  --oloid-location: #673ab7;
+  --oloid-date: #4caf50;
+  --oloid-favorite: #ff5252;
+  --oloid-danger: #ff5252;
+  --oloid-todo: #ff9800;
+  --oloid-positive: #4caf50;
+  --oloid-warning: #d97706;
+  --oloid-ai-gradient-start: rgb(6 182 212 / 0.059);
+  --oloid-ai-gradient-mid: rgb(59 130 246 / 0.078);
+  --oloid-ai-gradient-end: rgb(79 70 229 / 0.102);
+  --oloid-ai-border: rgb(68 138 255 / 0.078);
+  --oloid-ai-inset: rgb(255 255 255 / 0.459);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-oloid-theme="light"]) {
+    color-scheme: dark;
+    --oloid-background: #333333;
+    --oloid-background-secondary: #3c3c3c;
+    --oloid-surface: #2a2a2a;
+    --oloid-text-primary: #ffffff;
+    --oloid-text-secondary: #ffffff;
+    --oloid-border: #555555;
+    --oloid-shadow: rgb(187 187 187 / 0.102);
+    --oloid-divider: rgb(60 60 60 / 0.502);
+    --oloid-person: #448aff;
+    --oloid-location: #673ab7;
+    --oloid-date: #4caf50;
+    --oloid-favorite: #ff5252;
+    --oloid-danger: #ff5252;
+    --oloid-todo: #ff9800;
+    --oloid-positive: #4caf50;
+    --oloid-warning: #d97706;
+    --oloid-ai-gradient-start: rgb(6 182 212 / 0.059);
+    --oloid-ai-gradient-mid: rgb(59 130 246 / 0.078);
+    --oloid-ai-gradient-end: rgb(79 70 229 / 0.102);
+    --oloid-ai-border: rgb(68 138 255 / 0.078);
+    --oloid-ai-inset: rgb(255 255 255 / 0.059);
+  }
+}
+
+[data-oloid-theme="dark"] {
+  color-scheme: dark;
+  --oloid-background: #333333;
+  --oloid-background-secondary: #3c3c3c;
+  --oloid-surface: #2a2a2a;
+  --oloid-text-primary: #ffffff;
+  --oloid-text-secondary: #ffffff;
+  --oloid-border: #555555;
+  --oloid-shadow: rgb(187 187 187 / 0.102);
+  --oloid-divider: rgb(60 60 60 / 0.502);
+  --oloid-person: #448aff;
+  --oloid-location: #673ab7;
+  --oloid-date: #4caf50;
+  --oloid-favorite: #ff5252;
+  --oloid-danger: #ff5252;
+  --oloid-todo: #ff9800;
+  --oloid-positive: #4caf50;
+  --oloid-warning: #d97706;
+  --oloid-ai-gradient-start: rgb(6 182 212 / 0.059);
+  --oloid-ai-gradient-mid: rgb(59 130 246 / 0.078);
+  --oloid-ai-gradient-end: rgb(79 70 229 / 0.102);
+  --oloid-ai-border: rgb(68 138 255 / 0.078);
+  --oloid-ai-inset: rgb(255 255 255 / 0.059);
+}
+
+.oloid-text-large-title {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-large-title-size);
+  font-weight: var(--oloid-text-large-title-weight);
+  line-height: var(--oloid-text-large-title-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-title {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-title-size);
+  font-weight: var(--oloid-text-title-weight);
+  line-height: var(--oloid-text-title-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-sub-title {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-sub-title-size);
+  font-weight: var(--oloid-text-sub-title-weight);
+  line-height: var(--oloid-text-sub-title-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-headline {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-headline-size);
+  font-weight: var(--oloid-text-headline-weight);
+  line-height: var(--oloid-text-headline-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-body {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-body-size);
+  font-weight: var(--oloid-text-body-weight);
+  line-height: var(--oloid-text-body-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-body-strong {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-body-strong-size);
+  font-weight: var(--oloid-text-body-strong-weight);
+  line-height: var(--oloid-text-body-strong-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-input {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-input-size);
+  font-weight: var(--oloid-text-input-weight);
+  line-height: var(--oloid-text-input-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-caption {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-caption-size);
+  font-weight: var(--oloid-text-caption-weight);
+  line-height: var(--oloid-text-caption-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-caption-strong {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-caption-strong-size);
+  font-weight: var(--oloid-text-caption-strong-weight);
+  line-height: var(--oloid-text-caption-strong-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-tab {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-tab-size);
+  font-weight: var(--oloid-text-tab-weight);
+  line-height: var(--oloid-text-tab-line-height);
+  letter-spacing: 0;
+}
+.oloid-text-button {
+  font-family: var(--oloid-font-family);
+  font-size: var(--oloid-text-button-size);
+  font-weight: var(--oloid-text-button-weight);
+  line-height: var(--oloid-text-button-line-height);
+  letter-spacing: 0;
+}
