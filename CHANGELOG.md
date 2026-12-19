@@ -1,5 +1,7 @@
 ## Unreleased
 
+* `example/`에 Flutter Web 쇼케이스 앱을 추가했다. `OloidGallery`를 라이트·다크 휴대폰 프레임에 나란히 띄우고 브랜드 색을 바꿔 볼 수 있다.
+* 갤러리 맨 아래에 `OloidSubpageHeader`, `OloidProfileCard`, `OloidAiAnswerCard`, `OloidAiBubble`, `OloidAiSparkleIcon` 예제를 추가했다. 골든이 찍는 상단 영역 밖이라 스냅샷은 그대로다.
 * MemoAid 스타일의 `showOloidMoreSheet`, `OloidMoreAction`, `OloidMoreSwitch`, `OloidMorePanel`, `OloidMetadataCard`를 추가했다. 회색 배경 안에 액션·스위치·아이콘·메타데이터를 조합하며, 시트는 진행 표시가 있는 당겨 닫기를 제공한다.
 
 ## 0.7.0

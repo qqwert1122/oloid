@@ -1,0 +1,53 @@
+# example/(Flutter Web 쇼케이스)를 빌드해 GitHub Pages에 배포한다.
+# 저장소 Settings → Pages → Build and deployment → Source를 "GitHub Actions"로 둬야 한다.
+name: Deploy showcase to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+
+      - name: Build web
+        working-directory: example
+        run: |
+          flutter pub get
+          # Pages 주소가 https://<owner>.github.io/<repo>/ 이므로 base-href를 저장소 이름으로 둔다.
+          flutter build web --release --no-web-resources-cdn \
+            --base-href "/${{ github.event.repository.name }}/"
+          # 디버그 심볼·소스맵은 배포에 필요 없다.
+          find build/web \( -name '*.symbols' -o -name '*.map' \) -delete
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: example/build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

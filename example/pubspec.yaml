@@ -1,0 +1,22 @@
+name: oloid_showcase
+description: "Oloid 디자인 시스템을 한 페이지에서 보는 Flutter Web 쇼케이스."
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  # 루트 패키지(oloid)와 같은 범위로 둔다.
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # 카탈로그(OloidGallery)와 컴포넌트를 그대로 재사용한다.
+  oloid:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

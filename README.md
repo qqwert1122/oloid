@@ -396,6 +396,25 @@ flutter test --exclude-tags golden
 flutter test --tags golden --update-goldens   # 모양을 바꿨다면 카탈로그 스크린샷 갱신
 ```
 
+### 웹에서 디자인 한눈에 보기 (Flutter Web 쇼케이스)
+
+`example/`은 `OloidGallery`를 그대로 띄우는 Flutter Web 앱이다. 화면을 따로 그리지 않으므로 컴포넌트나 갤러리를 고치면 웹 페이지에도 바로 반영된다. 새 컴포넌트를 만들면 `lib/src/gallery/gallery.dart`에만 예제를 추가한다.
+
+- 넓은 창: 라이트·다크 휴대폰 프레임을 나란히 보여주고, 상단에서 브랜드 색을 바꿔 볼 수 있다. 시트·토스트·사진 뷰어는 각 프레임 안에서 열린다.
+- 좁은 창(모바일 브라우저): 갤러리 하나를 전체 화면으로 띄우고 우측 상단 버튼으로 라이트·다크를 전환한다.
+
+```bash
+cd example && flutter run -d chrome
+```
+
+`main`에 push하면 `.github/workflows/pages.yml`이 이 앱을 빌드해 GitHub Pages(https://qqwert1122.github.io/oloid/)에 배포한다. 처음 한 번은 저장소 Settings → Pages → Source를 "GitHub Actions"로 바꿔야 한다.
+
+직접 빌드해 다른 웹 서버에 올릴 수도 있다. GitHub Pages처럼 하위 경로에 올릴 때는 `--base-href "/oloid/"`를 덧붙인다.
+
+```bash
+cd example && flutter build web --release --no-web-resources-cdn
+```
+
 릴리스는 `pubspec.yaml`의 version과 `CHANGELOG.md`를 올리고 같은 이름의 태그(`v0.2.0`)를 push한다. 각 앱은 `ref`를 새 태그로 바꾼 뒤 `flutter pub upgrade oloid`을 실행한다. 토큰 이름을 바꾸거나 지우는 변경은 minor 버전을 올리고 CHANGELOG에 옮기는 방법을 적는다.
 
 ## 원칙 요약
