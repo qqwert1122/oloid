@@ -52,8 +52,9 @@ class OloidPinnedAppBar extends StatelessWidget {
             child: titleWidget ??
                 Text(
                   title,
+                  // 제목은 화면 이름이라 본문 글자색으로 또렷하게 그린다.
                   style: OloidTypography.subTitle.copyWith(
-                    color: c.textSecondary,
+                    color: c.textPrimary,
                   ),
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
