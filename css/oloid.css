@@ -158,7 +158,7 @@
   text-align: center;
   font-size: var(--oloid-text-sub-title-size);
   font-weight: var(--oloid-text-sub-title-weight);
-  color: var(--oloid-text-secondary);
+  color: var(--oloid-text-primary);
 }
 
 /* ── 리스트와 메타데이터 ───────────────────────────────────────────── */
