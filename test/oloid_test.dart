@@ -166,6 +166,110 @@ void main() {
         expect(icon.color, expected);
       }
     });
+
+    testWidgets('본문의 글과 입력창은 화면 읽기에서 따로 읽힌다', (tester) async {
+      await tester.pumpWidget(
+        opener(
+          (context) => showOloidBottomSheet<void>(
+            context,
+            showTopBar: false,
+            builder: (_) => const Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('기록 수정'),
+                Text('한 줄로 적어요'),
+                TextField(),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      final title = tester.getSemantics(find.text('기록 수정'));
+      final caption = tester.getSemantics(find.text('한 줄로 적어요'));
+      final field = tester.getSemantics(find.byType(EditableText));
+
+      // 당겨 닫기 제스처가 semantics에 들어가면 셋이 입력창 노드 하나로 합쳐져
+      // 제목과 안내문이 입력창 이름으로 읽힌다.
+      expect({title.id, caption.id, field.id}, hasLength(3));
+      expect(title, isSemantics(label: '기록 수정', isTextField: false));
+      expect(
+        caption,
+        isSemantics(label: '한 줄로 적어요', isTextField: false),
+      );
+      expect(field, isSemantics(isTextField: true));
+      expect(field.label, isNot(contains('기록 수정')));
+      expect(field.label, isNot(contains('한 줄로 적어요')));
+    });
+
+    testWidgets('원형 버튼은 화면 읽기에 tooltip을 이름으로 알리고, 누를 수 없어도 읽힌다',
+        (tester) async {
+      var saved = 0;
+      await tester.pumpWidget(
+        _app(
+          Scaffold(
+            body: Row(
+              children: [
+                OloidSheetButton(
+                  icon: Icons.check_rounded,
+                  tooltip: '저장',
+                  onPressed: () => saved++,
+                ),
+                const OloidSheetButton(
+                  icon: Icons.more_horiz_rounded,
+                  tooltip: '더보기',
+                  onPressed: null,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      final enabled = tester.getSemantics(find.byTooltip('저장'));
+      expect(
+        enabled,
+        isSemantics(
+          label: '저장',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          hasTapAction: true,
+        ),
+      );
+      // label과 tooltip을 둘 다 알리면 이름이 두 번 읽힌다.
+      expect(enabled.getSemanticsData().tooltip, isEmpty);
+
+      // 이름이 없으면 iOS는 누를 수 없는 아이콘 버튼을 화면 읽기에 내놓지 않는다.
+      final disabled = tester.getSemantics(find.byTooltip('더보기'));
+      expect(
+        disabled,
+        isSemantics(
+          label: '더보기',
+          isButton: true,
+          hasEnabledState: true,
+          isEnabled: false,
+          hasTapAction: false,
+        ),
+      );
+      expect(disabled.getSemanticsData().tooltip, isEmpty);
+
+      // 화면 읽기의 활성화(두 번 탭)도 onPressed를 부른다.
+      tester.semantics.tap(find.semantics.byLabel('저장'));
+      await tester.pump();
+      expect(saved, 1);
+
+      // 길게 눌러 보는 tooltip은 그대로 뜬다.
+      expect(find.text('더보기'), findsNothing);
+      await tester.longPress(find.byTooltip('더보기'));
+      await tester.pump();
+      expect(find.text('더보기'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.text('더보기'), findsNothing);
+    });
   });
 
   group('OloidConfirmSheet', () {

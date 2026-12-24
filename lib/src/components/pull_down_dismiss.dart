@@ -188,6 +188,9 @@ class _OloidPullDownDismissSheetBodyState
         onPointerCancel: _handlePointerCancel,
         child: GestureDetector(
           behavior: HitTestBehavior.translucent,
+          // 당겨 닫기는 화면 읽기 동작이 아니다(닫기 버튼이 따로 있다). semantics에
+          // 넣으면 스크롤 액션이 붙은 노드 하나로 본문의 글과 입력창이 합쳐진다.
+          excludeFromSemantics: true,
           onVerticalDragUpdate: _handleVerticalDragUpdate,
           child: Stack(
             fit: StackFit.passthrough,

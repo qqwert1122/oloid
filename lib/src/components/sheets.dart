@@ -31,6 +31,9 @@ class OloidDragHandle extends StatelessWidget {
 ///
 /// 회색 원 위에 아이콘을 그린다. 일반 액션 아이콘은 라이트에서 검정,
 /// 다크에서 textPrimary이고, 선택·완료처럼 의미가 있으면 [iconColor]를 준다.
+///
+/// [tooltip]은 화면 읽기가 읽는 버튼 이름으로도 쓴다. [onPressed]가 null이면
+/// 누를 수 없는 버튼으로 읽힌다.
 class OloidSheetButton extends StatelessWidget {
   const OloidSheetButton({
     super.key,
@@ -62,17 +65,33 @@ class OloidSheetButton extends StatelessWidget {
         color: c.backgroundSecondary,
         shape: BoxShape.circle,
       ),
-      child: IconButton(
-        tooltip: tooltip,
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: size, height: size),
-        onPressed: !enabled
-            ? null
-            : () {
-                HapticFeedback.lightImpact();
-                onPressed!();
-              },
-        icon: Icon(icon, size: OloidIconSize.row + 2, color: color),
+      // 화면 읽기에는 이름을 tooltip이 아니라 label로 알린다. iOS는 label·값·힌트·
+      // 액션이 모두 없는 노드를 내놓지 않아서, tooltip만 있으면 누를 수 없는 버튼이
+      // 사라진다. 둘 다 알리면 이름이 두 번 읽히므로 tooltip은 semantics에서 뺀다.
+      // IconButton의 tooltip 인자로는 뺄 수 없어 Tooltip을 직접 두고, 버튼과 한
+      // 노드가 되게 묶는다.
+      child: MergeSemantics(
+        child: Tooltip(
+          message: tooltip,
+          excludeFromSemantics: true,
+          child: IconButton(
+            padding: EdgeInsets.zero,
+            constraints:
+                const BoxConstraints.tightFor(width: size, height: size),
+            onPressed: !enabled
+                ? null
+                : () {
+                    HapticFeedback.lightImpact();
+                    onPressed!();
+                  },
+            icon: Icon(
+              icon,
+              size: OloidIconSize.row + 2,
+              color: color,
+              semanticLabel: tooltip,
+            ),
+          ),
+        ),
       ),
     );
   }

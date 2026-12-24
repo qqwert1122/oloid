@@ -82,6 +82,9 @@ Future<T?> showOloidMoreSheet<T>(
     );
 
 /// 회색 배경의 더 보기 액션. 오른쪽에 아이콘이나 임의 컨트롤을 넣을 수 있다.
+///
+/// [onTap]이 있으면 화면 읽기에서 버튼으로 읽히고, [enabled]가 false면 누를 수
+/// 없는 버튼으로 읽힌다. [onTap]이 없는 행은 글로만 읽힌다.
 class OloidMoreAction extends StatelessWidget {
   const OloidMoreAction({
     super.key,
@@ -92,7 +95,18 @@ class OloidMoreAction extends StatelessWidget {
     this.onTap,
     this.destructive = false,
     this.enabled = true,
-  });
+  }) : _isButton = true;
+
+  /// [OloidMoreSwitch]의 행. 스위치로 읽혀야 하므로 버튼 역할을 붙이지 않는다.
+  const OloidMoreAction._control({
+    required this.title,
+    this.description,
+    this.icon,
+    this.trailing,
+    this.onTap,
+    this.enabled = true,
+  })  : destructive = false,
+        _isButton = false;
 
   final String title;
   final String? description;
@@ -101,6 +115,7 @@ class OloidMoreAction extends StatelessWidget {
   final VoidCallback? onTap;
   final bool destructive;
   final bool enabled;
+  final bool _isButton;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +125,18 @@ class OloidMoreAction extends StatelessWidget {
         : destructive
             ? colors.danger
             : colors.textPrimary;
+    final isButton = _isButton && onTap != null;
+    // InkWell은 탭 액션만 알려서 화면 읽기가 일반 글로 읽는다. 버튼 역할과 누를 수
+    // 있는지를 알리고, 행 하나가 노드 하나가 되게 한다.
+    return Semantics(
+      container: isButton,
+      button: isButton ? true : null,
+      enabled: isButton ? enabled : null,
+      child: _buildRow(colors, color),
+    );
+  }
+
+  Widget _buildRow(OloidColors colors, Color color) {
     return Material(
       color: colors.surface,
       borderRadius: BorderRadius.circular(OloidRadius.pill),
@@ -183,7 +210,7 @@ class OloidMoreSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-        child: OloidMoreAction(
+        child: OloidMoreAction._control(
           title: title,
           description: description,
           icon: icon,

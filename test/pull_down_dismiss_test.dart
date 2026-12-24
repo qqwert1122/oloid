@@ -130,4 +130,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(dismissed, 1);
   });
+
+  testWidgets('pull gesture stays out of semantics, content is not merged',
+      (tester) async {
+    await tester.pumpWidget(app(
+      const Column(children: [Text('title'), Text('caption'), TextField()]),
+      () {},
+    ));
+    final title = tester.getSemantics(find.text('title'));
+    final caption = tester.getSemantics(find.text('caption'));
+    final field = tester.getSemantics(find.byType(EditableText));
+    expect({title.id, caption.id, field.id}, hasLength(3));
+    for (final node in [title, caption, field]) {
+      expect(
+          node,
+          isSemantics(
+            hasScrollUpAction: false,
+            hasScrollDownAction: false,
+          ));
+    }
+    expect(title.label, 'title');
+    expect(field.label, isEmpty);
+  });
 }

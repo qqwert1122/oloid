@@ -122,7 +122,7 @@ Container(
 | `OloidConfirmSheet.show(...)` → `bool?` | 삭제·수정 전 확인. 기본으로 아래로 당겨 닫기 지원 |
 | `OloidInfoSheet.show(...)` | 안내 + 확인 버튼. 기본으로 아래로 당겨 닫기 지원 |
 | `showOloidBottomSheet(context, title:, actions:, builder:, heightFactor: 0.7)` | 작성·편집·상세 sheet. 손잡이 아래 상단 바(왼쪽 닫기, 가운데 제목, 오른쪽 액션)가 기본. 당길 때 원형 진행 표시가 나오며 `enableDrag: false`로 당겨 닫기를 끈다. 상단 바가 필요 없으면 `showTopBar: false` |
-| `OloidSheetTopBar(title:, actions:)`, `OloidSheetButton(icon:, tooltip:, onPressed:)` | 상세·편집 sheet 상단 바와 그 안의 42px 회색 원형 버튼. sheet를 직접 그릴 때 쓴다 |
+| `OloidSheetTopBar(title:, actions:)`, `OloidSheetButton(icon:, tooltip:, onPressed:)` | 상세·편집 sheet 상단 바와 그 안의 42px 회색 원형 버튼. sheet를 직접 그릴 때 쓴다. `tooltip`은 화면 읽기가 읽는 버튼 이름이기도 하다 |
 | `OloidPullDownDismissSheetBody(child:, onDismiss:)` | 직접 만든 sheet 본문에 진행 표시가 있는 당겨 닫기를 붙인다 |
 | `OloidAiSparkleIcon(size:, color:, animated:)` | memoaid의 네 꼭짓점 AI 별 심볼. 벡터로 그리며 크기·색·애니메이션을 조절한다 |
 | `OloidFloatingBar(placeholder:, onTap:)` | 하단 입력/검색 진입점. `Positioned(left: 0, right: 0, bottom: 0)` 안에 둔다 |
@@ -130,7 +130,7 @@ Container(
 | `OloidAiAnswerCard(child:, iconSize:, animated:)` | memoaid 검색 답변처럼 AI 별 헤더와 본문을 담는 카드 |
 | `OloidAiBubble(label:, onTap:)` | memoaid 검색 제안어처럼 우측에 쌓아 보여주는 둥근 질문 말풍선 |
 | `showOloidMoreSheet(context, builder:)` | 회색 액션·스위치·메타데이터를 담는 더 보기 시트 |
-| `OloidMoreAction(title:, icon:, trailing:, onTap:)`, `OloidMoreSwitch(title:, value:, onChanged:)` | 회색 배경의 액션·스위치 행 |
+| `OloidMoreAction(title:, icon:, trailing:, onTap:)`, `OloidMoreSwitch(title:, value:, onChanged:)` | 회색 배경의 액션·스위치 행. 화면 읽기에서 각각 버튼·스위치로 읽힌다 |
 | `OloidMorePanel(child:)`, `OloidMetadataCard(items:, footer:)` | 보조 정보 패널·아이콘/라벨/값 메타데이터 |
 | `OloidCalendarPicker.show(context, showTimePicker:, rangeSelectionEnabled:)` | MemoAid 날짜·시간 피커. 두 날짜를 고르는 기간 모드 지원 |
 | `OloidDropdownMenu<T>(trigger:, items:, value:, onChanged:)` | MemoAid 스타일 드롭다운. 선택 배경·아이콘·너비·위치·비활성 지원 |
