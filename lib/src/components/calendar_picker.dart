@@ -445,18 +445,27 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
   Widget _circleButton(IconData icon, String label, VoidCallback? onPressed,
       {bool filled = false}) {
     final c = OloidColors.of(context);
-    return IconButton(
-      tooltip: label,
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        backgroundColor: filled ? c.primary : c.backgroundSecondary,
-        disabledBackgroundColor: c.primary.withValues(alpha: 0.3),
-        foregroundColor: filled ? Colors.white : c.textPrimary,
-        disabledForegroundColor: Colors.white,
-        fixedSize: const Size(42, 42),
-        padding: const EdgeInsets.all(12),
+    // 화면 읽기에는 이름을 tooltip이 아니라 label로 알린다. iOS는 label·값·힌트·
+    // 액션이 모두 없는 노드를 내놓지 않아서, tooltip만 있으면 아직 누를 수 없는
+    // 확인 버튼이 사라진다. 둘 다 알리면 이름이 두 번 읽히므로 tooltip은
+    // semantics에서 빼고, 버튼과 한 노드가 되게 묶는다(OloidSheetButton과 같다).
+    return MergeSemantics(
+      child: Tooltip(
+        message: label,
+        excludeFromSemantics: true,
+        child: IconButton(
+          onPressed: onPressed,
+          style: IconButton.styleFrom(
+            backgroundColor: filled ? c.primary : c.backgroundSecondary,
+            disabledBackgroundColor: c.primary.withValues(alpha: 0.3),
+            foregroundColor: filled ? Colors.white : c.textPrimary,
+            disabledForegroundColor: Colors.white,
+            fixedSize: const Size(42, 42),
+            padding: const EdgeInsets.all(12),
+          ),
+          icon: Icon(icon, size: 18, semanticLabel: label),
+        ),
       ),
-      icon: Icon(icon, size: 18),
     );
   }
 }

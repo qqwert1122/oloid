@@ -184,6 +184,70 @@ void main() {
     expect(result!.endTime, const TimeOfDay(hour: 15, minute: 0));
   });
 
+  testWidgets(
+      'close and confirm buttons tell screen readers their name, even disabled',
+      (tester) async {
+    OloidCalendarSelection? result;
+    // 기간 모드에서 날짜가 하나만 골라져 있으면 아직 확인할 수 없다.
+    await tester
+        .pumpWidget(app(range: true, onConfirmed: (value) => result = value));
+
+    // 이름이 없으면 iOS는 누를 수 없는 아이콘 버튼을 화면 읽기에 내놓지 않는다.
+    final disabled = tester.getSemantics(find.byTooltip('OK'));
+    expect(
+      disabled,
+      isSemantics(
+        label: 'OK',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: false,
+        hasTapAction: false,
+      ),
+    );
+    // label과 tooltip을 둘 다 알리면 이름이 두 번 읽힌다.
+    expect(disabled.getSemanticsData().tooltip, isEmpty);
+
+    final close = tester.getSemantics(find.byTooltip('Close'));
+    expect(
+      close,
+      isSemantics(
+        label: 'Close',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(close.getSemanticsData().tooltip, isEmpty);
+
+    await pick(tester, 20);
+    expect(
+      tester.getSemantics(find.byTooltip('OK')),
+      isSemantics(
+        label: 'OK',
+        isButton: true,
+        hasEnabledState: true,
+        isEnabled: true,
+        hasTapAction: true,
+      ),
+    );
+
+    // 화면 읽기의 활성화(두 번 탭)도 확인으로 이어진다.
+    tester.semantics.tap(find.semantics.byLabel('OK'));
+    await tester.pump();
+    expect(result!.start, first);
+    expect(result!.end, DateTime(2026, 4, 20));
+
+    // 길게 눌러 보는 tooltip은 그대로 뜬다.
+    expect(find.text('Close'), findsNothing);
+    await tester.longPress(find.byTooltip('Close'));
+    await tester.pump();
+    expect(find.text('Close'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Close'), findsNothing);
+  });
+
   testWidgets('dialog cancel returns null on a small screen', (tester) async {
     tester.view.physicalSize = const Size(320, 360);
     tester.view.devicePixelRatio = 1;

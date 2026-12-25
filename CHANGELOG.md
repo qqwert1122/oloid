@@ -3,7 +3,8 @@
 * 당겨 닫기 제스처를 화면 읽기(VoiceOver·TalkBack) 정보에서 뺐다. 전에는 스크롤이 없는 sheet 본문이 스크롤 액션이 붙은 한 항목으로 합쳐졌다. `showOloidBottomSheet`에 글과 입력창을 넣으면 제목·안내문이 입력창 이름으로 이어 읽혔고, `OloidConfirmSheet`의 제목과 본문도 한 덩어리로 읽혔다. 이제 항목마다 따로 읽힌다. 닫기는 닫기 버튼이나 바깥 영역으로 한다.
 * `OloidSheetButton`이 `tooltip`을 화면 읽기용 버튼 이름으로 알린다. 전에는 이름이 tooltip으로만 전달돼, `onPressed`가 null인 버튼(예: 아직 저장할 수 없는 저장 버튼)이 iOS VoiceOver에서 아예 잡히지 않았다. 이제 누를 수 없는 버튼으로 읽힌다. 길게 눌러 보는 tooltip과 `find.byTooltip`은 그대로다.
 * `onTap`이 있는 `OloidMoreAction`이 일반 글이 아니라 버튼으로 읽히고, `enabled: false`면 누를 수 없는 버튼으로 읽힌다. `OloidMoreSwitch`는 전처럼 스위치로 읽힌다.
-* 위 세 가지는 화면 읽기 정보만 바꾼다. 모양과 터치 동작은 그대로다. 앱에서 같은 문제를 피하려고 이 위젯들을 `Semantics`로 감쌌다면 지워도 된다.
+* `OloidCalendarPicker`의 닫기·확인 버튼도 `OloidSheetButton`처럼 이름을 화면 읽기에 알린다. 전에는 날짜를 다 고르기 전의 확인 버튼이 iOS VoiceOver에서 잡히지 않았다. 이름은 전처럼 Material 로케일의 닫기·확인 문구다.
+* 위 변경은 모두 화면 읽기 정보만 바꾼다. 모양과 터치 동작은 그대로다. 앱에서 같은 문제를 피하려고 이 위젯들을 `Semantics`로 감쌌다면 지워도 된다.
 
 ## 0.7.1
 
