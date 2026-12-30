@@ -72,6 +72,9 @@ class OloidGlassTabBar extends StatefulWidget {
 class _OloidGlassTabBarState extends State<OloidGlassTabBar> {
   MethodChannel? _channel;
 
+  /// 네이티브 뷰가 만들어졌는지. 그 전에는 같은 자리에 Flutter 탭 바를 보인다.
+  bool _created = false;
+
   Color get _tint => widget.tint ?? OloidColors.of(context).primary;
 
   @override
@@ -91,6 +94,7 @@ class _OloidGlassTabBarState extends State<OloidGlassTabBar> {
   void _onPlatformViewCreated(int id) {
     _channel = MethodChannel('${OloidGlassTabBar.viewType}/$id')
       ..setMethodCallHandler(_handleNativeCall);
+    if (mounted) setState(() => _created = true);
   }
 
   Future<void> _handleNativeCall(MethodCall call) async {
@@ -113,9 +117,16 @@ class _OloidGlassTabBarState extends State<OloidGlassTabBar> {
       height: OloidGlassTabBar.barHeight + margin * 2,
       child: OloidGlassBuilder(
         builder: (context, useNative) {
-          if (useNative) return _buildNative();
+          if (useNative) {
+            return OloidGlassHandover(
+              created: _created,
+              placeholder: _buildFallback(),
+              child: _buildNative(),
+            );
+          }
           // 네이티브 뷰가 사라지면 그 채널로 더 보내지 않는다.
           _channel = null;
+          _created = false;
           return _buildFallback();
         },
       ),

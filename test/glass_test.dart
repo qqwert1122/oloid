@@ -111,4 +111,27 @@ void main() {
     await OloidGlass.ensureInitialized();
     expect(OloidGlass.supported, isTrue);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('네이티브 탭 바가 그려지기 전에는 Flutter 탭 바를 보인다', (tester) async {
+    OloidGlass.supported = true;
+    await tester.pumpWidget(
+      app(
+        OloidGlassTabBar(
+          items: const [
+            OloidGlassTab(
+              label: '홈',
+              sfSymbol: 'house',
+              sfSymbolSelected: 'house.fill',
+              icon: FontAwesomeIcons.house,
+              selectedIcon: FontAwesomeIcons.house,
+            ),
+          ],
+          selectedIndex: 0,
+          onTabSelected: (_) {},
+        ),
+      ),
+    );
+    expect(find.byType(UiKitView), findsOneWidget);
+    expect(find.text('홈'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

@@ -47,6 +47,7 @@ class OloidGlassSurface extends StatefulWidget {
 
 class _OloidGlassSurfaceState extends State<OloidGlassSurface> {
   MethodChannel? _channel;
+  bool _created = false;
 
   bool get _isButton => widget.onPressed != null;
 
@@ -55,6 +56,7 @@ class _OloidGlassSurfaceState extends State<OloidGlassSurface> {
       ..setMethodCallHandler((call) async {
         if (mounted && call.method == 'tap') widget.onPressed?.call();
       });
+    if (mounted) setState(() => _created = true);
   }
 
   @override
@@ -65,8 +67,11 @@ class _OloidGlassSurfaceState extends State<OloidGlassSurface> {
 
   @override
   Widget build(BuildContext context) => OloidGlassBuilder(
-    builder: (context, useNative) =>
-        useNative ? _buildGlass(context) : _buildSolid(context),
+    builder: (context, useNative) {
+      if (useNative) return _buildGlass(context);
+      _created = false;
+      return _buildSolid(context);
+    },
   );
 
   Widget _buildGlass(BuildContext context) {
@@ -80,29 +85,36 @@ class _OloidGlassSurfaceState extends State<OloidGlassSurface> {
           right: -OloidGlassSurface.outset,
           bottom: -OloidGlassSurface.outset,
           child: ExcludeSemantics(
-            child: UiKitView(
-              // 버튼인지와 모서리는 뷰를 만들 때 정해진다.
-              key: ValueKey((_isButton, widget.radius, dark, widget.tint)),
-              viewType: OloidGlassSurface.viewType,
-              hitTestBehavior: _isButton
-                  ? PlatformViewHitTestBehavior.opaque
-                  : PlatformViewHitTestBehavior.transparent,
-              gestureRecognizers: _isButton
-                  ? const {
-                      Factory<OneSequenceGestureRecognizer>(
-                        EagerGestureRecognizer.new,
-                      ),
-                    }
-                  : null,
-              creationParams: {
-                'radius': widget.radius,
-                'outset': OloidGlassSurface.outset,
-                'interactive': _isButton,
-                'dark': dark,
-                'tint': widget.tint?.toARGB32(),
-              },
-              creationParamsCodec: const StandardMessageCodec(),
-              onPlatformViewCreated: _onCreated,
+            child: OloidGlassHandover(
+              created: _created,
+              placeholder: Padding(
+                padding: const EdgeInsets.all(OloidGlassSurface.outset),
+                child: _solidFace(context),
+              ),
+              child: UiKitView(
+                // 버튼인지와 모서리는 뷰를 만들 때 정해진다.
+                key: ValueKey((_isButton, widget.radius, dark, widget.tint)),
+                viewType: OloidGlassSurface.viewType,
+                hitTestBehavior: _isButton
+                    ? PlatformViewHitTestBehavior.opaque
+                    : PlatformViewHitTestBehavior.transparent,
+                gestureRecognizers: _isButton
+                    ? const {
+                        Factory<OneSequenceGestureRecognizer>(
+                          EagerGestureRecognizer.new,
+                        ),
+                      }
+                    : null,
+                creationParams: {
+                  'radius': widget.radius,
+                  'outset': OloidGlassSurface.outset,
+                  'interactive': _isButton,
+                  'dark': dark,
+                  'tint': widget.tint?.toARGB32(),
+                },
+                creationParamsCodec: const StandardMessageCodec(),
+                onPlatformViewCreated: _onCreated,
+              ),
             ),
           ),
         ),
@@ -122,21 +134,7 @@ class _OloidGlassSurfaceState extends State<OloidGlassSurface> {
   }
 
   Widget _buildSolid(BuildContext context) {
-    final c = OloidColors.of(context);
-    final surface = DecoratedBox(
-      decoration: BoxDecoration(
-        color: widget.tint == null
-            ? c.background
-            : Color.alphaBlend(widget.tint!, c.background),
-        borderRadius: BorderRadius.circular(widget.radius),
-        border: Border.all(
-          color: c.textSecondary.withValues(alpha: _isButton ? 0.2 : 0.6),
-          width: 0.5,
-        ),
-        boxShadow: OloidShadows.floating(c),
-      ),
-      child: widget.child,
-    );
+    final surface = _solidFace(context, child: widget.child);
     if (!_isButton) return surface;
     return Semantics(
       container: true,
@@ -149,6 +147,25 @@ class _OloidGlassSurfaceState extends State<OloidGlassSurface> {
         onTap: widget.onPressed,
         child: surface,
       ),
+    );
+  }
+
+  /// 유리를 쓸 수 없거나 네이티브 뷰가 아직 없을 때의 불투명한 면.
+  Widget _solidFace(BuildContext context, {Widget? child}) {
+    final c = OloidColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: widget.tint == null
+            ? c.background
+            : Color.alphaBlend(widget.tint!, c.background),
+        borderRadius: BorderRadius.circular(widget.radius),
+        border: Border.all(
+          color: c.textSecondary.withValues(alpha: _isButton ? 0.2 : 0.6),
+          width: 0.5,
+        ),
+        boxShadow: OloidShadows.floating(c),
+      ),
+      child: child,
     );
   }
 }

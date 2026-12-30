@@ -123,4 +123,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('삭제할까요?'), findsNothing);
   });
+
+  testWidgets('키보드가 올라와도 시트가 상태 바를 덮지 않는다', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.padding = const FakeViewPadding(top: 59, bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(top: 59, bottom: 34);
+    addTearDown(tester.view.reset);
+    await openSheet(tester);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(find.byType(OloidDragHandle)).dy,
+      greaterThanOrEqualTo(59),
+    );
+    expect(find.text('제목').hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

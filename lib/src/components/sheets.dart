@@ -252,6 +252,9 @@ Future<T?> showOloidBottomSheet<T>(
     builder: (context) {
       final c = OloidColors.of(context);
       final media = MediaQuery.of(context);
+      // 키보드가 올라와도 상단 바가 상태 바와 Dynamic Island에 가리지 않게 한다.
+      // 시트 경로는 위쪽 안전 영역을 지우고 넘기므로 화면에서 직접 읽는다.
+      final topInset = MediaQueryData.fromView(View.of(context)).padding.top;
       Widget body = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -280,6 +283,7 @@ Future<T?> showOloidBottomSheet<T>(
       return OloidPullDownDismissSheetBody(
         enabled: enableDrag,
         child: Container(
+          constraints: BoxConstraints(maxHeight: media.size.height - topInset),
           decoration: BoxDecoration(
             color: c.background,
             borderRadius: const BorderRadius.vertical(
