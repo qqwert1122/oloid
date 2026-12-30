@@ -6,7 +6,11 @@ import 'package:oloid/oloid.dart';
 ///
 /// 화면을 새로 그리지 않고 패키지의 [OloidGallery]를 그대로 띄운다.
 /// 컴포넌트나 카탈로그를 고치면 이 페이지에도 바로 반영된다.
-void main() => runApp(const OloidShowcaseApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await OloidGlass.ensureInitialized();
+  runApp(const OloidShowcaseApp());
+}
 
 /// 쇼케이스에서 바꿔 볼 수 있는 브랜드 색.
 const _brandColors = <(String, Color)>[
@@ -53,6 +57,7 @@ class _OloidShowcaseAppState extends State<OloidShowcaseApp> {
           // 좁은 화면(모바일 브라우저): 실제 앱처럼 갤러리 하나만 띄운다.
           return MaterialApp(
             title: 'Oloid',
+            navigatorObservers: [OloidGlass.observer],
             debugShowCheckedModeBanner: false,
             scrollBehavior: const _AllPointerScrollBehavior(),
             theme: OloidTheme.light(primary: _primary),
@@ -71,6 +76,7 @@ class _OloidShowcaseAppState extends State<OloidShowcaseApp> {
         // 찾을 때 바깥으로 새지 않게 하기 위함).
         return MaterialApp(
           title: 'Oloid',
+          navigatorObservers: [OloidGlass.observer],
           debugShowCheckedModeBanner: false,
           theme: OloidTheme.light(primary: _primary),
           builder: (context, _) => _WideShowcase(
@@ -103,8 +109,7 @@ class _WideShowcase extends StatelessWidget {
                 // 세로가 짧은 창에서도 프레임 전체가 보이도록 비율을 유지해 줄인다.
                 const labelHeight = 36.0;
                 const vPad = 24.0 * 2;
-                final available =
-                    constraints.maxHeight - labelHeight - vPad;
+                final available = constraints.maxHeight - labelHeight - vPad;
                 final scale = (available / _deviceSize.height).clamp(0.5, 1.0);
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
