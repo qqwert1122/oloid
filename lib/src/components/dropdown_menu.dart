@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 
@@ -9,12 +10,14 @@ import '../tokens/typography.dart';
 class OloidDropdownMenuItem<T> {
   final T value;
   final String label;
-  final IconData? icon;
+  final FaIconData? icon;
+  final bool destructive;
 
   const OloidDropdownMenuItem({
     required this.value,
     required this.label,
     this.icon,
+    this.destructive = false,
   });
 }
 
@@ -94,6 +97,7 @@ class OloidDropdownMenu<T> extends StatelessWidget {
     OloidColors colors,
   ) {
     final isSelected = value != null && item.value == value;
+    final foreground = item.destructive ? colors.danger : colors.textPrimary;
     final highlight = selectedItemColor ?? colors.backgroundSecondary;
     return DropdownMenuItem<T>(
       value: item.value,
@@ -110,7 +114,7 @@ class OloidDropdownMenu<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (item.icon != null) ...[
-              Icon(item.icon, size: iconSize, color: colors.textPrimary),
+              FaIcon(item.icon, size: iconSize, color: foreground),
               const SizedBox(width: 8),
             ],
             Flexible(
@@ -118,9 +122,7 @@ class OloidDropdownMenu<T> extends StatelessWidget {
                 item.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: OloidTypography.body.copyWith(
-                  color: colors.textPrimary,
-                ),
+                style: OloidTypography.body.copyWith(color: foreground),
               ),
             ),
           ],
@@ -160,8 +162,11 @@ class OloidDropdownTrigger extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.keyboard_arrow_down_rounded,
-              size: 12, color: colors.textSecondary),
+          FaIcon(
+            FontAwesomeIcons.chevronDown,
+            size: 12,
+            color: colors.textSecondary,
+          ),
         ],
       ),
     );

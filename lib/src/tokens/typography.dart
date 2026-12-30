@@ -7,45 +7,51 @@ import 'package:flutter/material.dart';
 /// 스타일(bodyMedium 0.25 등)의 자간이 섞여 들어온다.
 abstract final class OloidTypography {
   /// 이 패키지에 번들된 Pretendard. 앱이 따로 폰트를 넣을 필요가 없다.
-  static const String fontFamily = 'packages/oloid/Pretendard';
+  static const String defaultFontFamily = 'packages/oloid/Pretendard';
+
+  /// 모든 토큰이 쓰는 글씨체. 앱이 사용자가 고른 글씨체로 바꿀 수 있다. 바꾼 뒤에는 테마를 새로 만들고 화면을 다시 그려야 한다.
+  static String fontFamily = defaultFontFamily;
+
+  static TextStyle _with(TextStyle style) =>
+      style.copyWith(fontFamily: fontFamily);
 
   static const double _lineHeight = 1.4;
 
   /// 드문 대형 제목.
-  static const TextStyle largeTitle = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get largeTitle => _with(_largeTitle);
+  static const TextStyle _largeTitle = TextStyle(
     fontSize: 34,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
 
   /// 화면 제목.
-  static const TextStyle title = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get title => _with(_title);
+  static const TextStyle _title = TextStyle(
     fontSize: 28,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
 
   /// 화면 내 큰 제목, pinned app bar.
-  static const TextStyle subTitle = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get subTitle => _with(_subTitle);
+  static const TextStyle _subTitle = TextStyle(
     fontSize: 22,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
   );
 
   /// 섹션 제목, bottom sheet 제목, compact heading.
-  static const TextStyle headline = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get headline => _with(_headline);
+  static const TextStyle _headline = TextStyle(
     fontSize: 17,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
   );
 
   /// 본문, 리스트 본문, 일반 UI 문구.
-  static const TextStyle body = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get body => _with(_body);
+  static const TextStyle _body = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w400,
     height: _lineHeight,
@@ -53,8 +59,8 @@ abstract final class OloidTypography {
   );
 
   /// 강조한 본문(row 제목, 선택된 값).
-  static const TextStyle bodyStrong = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get bodyStrong => _with(_bodyStrong);
+  static const TextStyle _bodyStrong = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
     height: _lineHeight,
@@ -62,8 +68,8 @@ abstract final class OloidTypography {
   );
 
   /// 입력창 본문.
-  static const TextStyle input = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get input => _with(_input);
+  static const TextStyle _input = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w400,
     height: 1.5,
@@ -71,8 +77,8 @@ abstract final class OloidTypography {
   );
 
   /// 메타데이터, 시간, chip, 작은 카운터.
-  static const TextStyle caption = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get caption => _with(_caption);
+  static const TextStyle _caption = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w400,
     height: _lineHeight,
@@ -80,23 +86,23 @@ abstract final class OloidTypography {
   );
 
   /// 강조한 caption(작은 라벨, 배지).
-  static const TextStyle captionStrong = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get captionStrong => _with(_captionStrong);
+  static const TextStyle _captionStrong = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
     height: _lineHeight,
     letterSpacing: 0,
   );
 
-  static const TextStyle tab = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get tab => _with(_tab);
+  static const TextStyle _tab = TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w500,
     letterSpacing: 0,
   );
 
-  static const TextStyle button = TextStyle(
-    fontFamily: fontFamily,
+  static TextStyle get button => _with(_button);
+  static const TextStyle _button = TextStyle(
     fontSize: 15,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
@@ -104,7 +110,7 @@ abstract final class OloidTypography {
 
   /// Material 텍스트 역할에 토큰을 묶은 TextTheme. Text의 기본 스타일과
   /// ListTile·버튼 같은 Material 위젯이 이 값을 쓴다.
-  static const TextTheme textTheme = TextTheme(
+  static TextTheme get textTheme => TextTheme(
     displayLarge: largeTitle,
     displayMedium: title,
     displaySmall: subTitle,

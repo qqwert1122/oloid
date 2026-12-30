@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../tokens/colors.dart';
 import '../tokens/tokens.dart';
@@ -13,14 +14,24 @@ import '../tokens/typography.dart';
 /// )
 /// ```
 ///
-/// 앱마다 브랜드 색만 바꾸려면 [primary]를 넘긴다. 구조(배경·텍스트·간격)는
+/// 앱마다 브랜드 색을 바꾸려면 primary와 secondary를 넘긴다. 구조(배경·텍스트·간격)는
 /// 그대로 두고 주 액션과 선택 상태 색만 달라진다.
 abstract final class OloidTheme {
-  static ThemeData light({Color primary = OloidColors.defaultPrimary}) =>
-      fromColors(OloidColors.light(primary: primary), Brightness.light);
+  static ThemeData light({
+    Color primary = OloidColors.defaultPrimary,
+    Color? secondary,
+  }) => fromColors(
+    OloidColors.light(primary: primary, secondary: secondary),
+    Brightness.light,
+  );
 
-  static ThemeData dark({Color primary = OloidColors.defaultPrimary}) =>
-      fromColors(OloidColors.dark(primary: primary), Brightness.dark);
+  static ThemeData dark({
+    Color primary = OloidColors.defaultPrimary,
+    Color? secondary,
+  }) => fromColors(
+    OloidColors.dark(primary: primary, secondary: secondary),
+    Brightness.dark,
+  );
 
   /// 토큰을 직접 바꿔 쓰고 싶을 때. 예: `OloidColors.light().copyWith(todo: ...)`.
   static ThemeData fromColors(OloidColors colors, Brightness brightness) {
@@ -29,6 +40,16 @@ abstract final class OloidTheme {
     );
     return ThemeData(
       useMaterial3: true,
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (context) =>
+            const FaIcon(FontAwesomeIcons.arrowLeft),
+        closeButtonIconBuilder: (context) =>
+            const FaIcon(FontAwesomeIcons.xmark),
+        drawerButtonIconBuilder: (context) =>
+            const FaIcon(FontAwesomeIcons.bars),
+        endDrawerButtonIconBuilder: (context) =>
+            const FaIcon(FontAwesomeIcons.bars),
+      ),
       brightness: brightness,
       fontFamily: OloidTypography.fontFamily,
       textTheme: OloidTypography.textTheme.apply(
@@ -37,23 +58,26 @@ abstract final class OloidTheme {
       ),
       // seed로 만든 scheme은 면 색에 브랜드 색이 비친다. Material 위젯이
       // 쓰는 면·글자·구분선 역할을 토큰에 묶어 캔버스를 중립으로 유지한다.
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: colors.primary,
-        brightness: brightness,
-      ).copyWith(
-        primary: colors.primary,
-        onPrimary: Colors.white,
-        secondaryContainer: colors.backgroundSecondary,
-        onSecondaryContainer: colors.textPrimary,
-        surface: colors.background,
-        surfaceContainerLowest: colors.background,
-        surfaceContainerLow: colors.surface,
-        surfaceContainer: colors.surface,
-        surfaceContainerHigh: colors.surface,
-        surfaceContainerHighest: colors.surface,
-        onSurface: colors.textPrimary,
-        outlineVariant: colors.backgroundSecondary,
-      ),
+      colorScheme:
+          ColorScheme.fromSeed(
+            seedColor: colors.primary,
+            brightness: brightness,
+          ).copyWith(
+            primary: colors.primary,
+            onPrimary: colors.onPrimary,
+            secondary: colors.secondary,
+            onSecondary: colors.onSecondary,
+            secondaryContainer: colors.backgroundSecondary,
+            onSecondaryContainer: colors.textPrimary,
+            surface: colors.background,
+            surfaceContainerLowest: colors.background,
+            surfaceContainerLow: colors.surface,
+            surfaceContainer: colors.surface,
+            surfaceContainerHigh: colors.surface,
+            surfaceContainerHighest: colors.surface,
+            onSurface: colors.textPrimary,
+            outlineVariant: colors.backgroundSecondary,
+          ),
       scaffoldBackgroundColor: colors.background,
       extensions: [colors],
       appBarTheme: AppBarTheme(
@@ -86,7 +110,7 @@ abstract final class OloidTheme {
       ),
       // 앱이 직접 연 일반 sheet도 기본 sheet 모양을 따른다. Oloid의 sheet
       // 컴포넌트는 배경을 투명으로 넘기고 자기 외곽을 그린다.
-      // enableDrag는 테마 속성이 아니므로 sheets.dart의 showModalBottomSheet에 지정한다.
+      // 드래그 닫기는 OloidPullDownDismissSheetBody에서 처리한다.
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.background,
         modalBackgroundColor: colors.background,
@@ -102,7 +126,7 @@ abstract final class OloidTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: colors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: colors.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
           textStyle: OloidTypography.button,
@@ -112,7 +136,7 @@ abstract final class OloidTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: colors.primary,
-          foregroundColor: Colors.white,
+          foregroundColor: colors.onPrimary,
           textStyle: OloidTypography.button,
           shape: buttonShape,
         ),
@@ -131,9 +155,7 @@ abstract final class OloidTheme {
           side: WidgetStatePropertyAll<BorderSide>(
             BorderSide(color: colors.border),
           ),
-          textStyle: const WidgetStatePropertyAll<TextStyle>(
-            OloidTypography.button,
-          ),
+          textStyle: WidgetStatePropertyAll<TextStyle>(OloidTypography.button),
         ),
       ),
       cardTheme: CardThemeData(

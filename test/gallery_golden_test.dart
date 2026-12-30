@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,28 @@ Future<void> _loadFonts() async {
     pretendard.addFont(Future.value(ByteData.sublistView(bytes)));
   }
   await pretendard.load();
+
+  // Font Awesome은 pub 캐시의 패키지에서 읽는다.
+  final config =
+      jsonDecode(File('.dart_tool/package_config.json').readAsStringSync())
+          as Map<String, dynamic>;
+  final fontAwesome = (config['packages'] as List)
+      .cast<Map<String, dynamic>>()
+      .firstWhere((p) => p['name'] == 'font_awesome_flutter');
+  final fonts = Directory.fromUri(
+    Uri.parse('${fontAwesome['rootUri']}/').resolve('lib/fonts/'),
+  );
+  for (final (family, file) in [
+    ('FontAwesomeSolid', 'Solid-900'),
+    ('FontAwesomeRegular', 'Regular-400'),
+  ]) {
+    final font = fonts.listSync().whereType<File>().firstWhere(
+      (f) => f.path.contains(file),
+    );
+    await (FontLoader('packages/font_awesome_flutter/$family')
+          ..addFont(Future.value(ByteData.sublistView(font.readAsBytesSync()))))
+        .load();
+  }
 
   final flutterRoot = Platform.environment['FLUTTER_ROOT'];
   final icons = File(

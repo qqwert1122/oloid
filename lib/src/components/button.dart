@@ -11,7 +11,7 @@ enum OloidButtonVariant {
   /// 화면에 주 액션이 따로 있을 때의 조용한 액션. primary 10% 배경.
   tonal,
 
-  /// 취소·보조 액션. surface 배경.
+  /// 취소·보조 액션. secondary 배경(기본값은 중립 surface).
   secondary,
 
   /// 삭제처럼 되돌리기 어려운 액션. danger 배경.
@@ -30,7 +30,17 @@ class OloidButton extends StatelessWidget {
     this.color,
     this.expand = true,
     this.dense = false,
+    this.radius,
+    this.muted = false,
+    this.onGlass = false,
   });
+
+  /// 바탕을 칠하지 않고 글자만 그린다. 부모가 유리 판(칠한 유리 포함)을
+  /// 깔아 줄 때 쓴다. 비활성·[muted]에서도 바탕은 비운다.
+  final bool onGlass;
+
+  /// 모서리 반경. 비우면 [OloidRadius.button].
+  final double? radius;
 
   final String label;
   final VoidCallback? onPressed;
@@ -46,34 +56,48 @@ class OloidButton extends StatelessWidget {
   /// 패널 안에 다른 컨트롤과 나란히 둘 때. 높이를 40 안팎으로 줄인다.
   final bool dense;
 
+  /// 지금은 할 수 없지만 누르면 이유를 알려 줄 때. 비활성처럼 회색으로
+  /// 그리되 [onPressed]는 그대로 받는다.
+  final bool muted;
+
   @override
   Widget build(BuildContext context) {
     final c = OloidColors.of(context);
-    final (background, foreground) = switch (variant) {
-      OloidButtonVariant.primary => (color ?? c.primary, Colors.white),
-      OloidButtonVariant.tonal => (
-          (color ?? c.primary).withValues(alpha: 0.1),
-          color ?? c.primary,
-        ),
-      // 비활성(textSecondary)과 구분되도록 본문보다 한 단계 옅은 글자색을 쓴다.
-      OloidButtonVariant.secondary => (
-          color ?? c.surface,
-          c.textPrimary.withValues(alpha: 0.7),
-        ),
-      OloidButtonVariant.destructive => (color ?? c.danger, Colors.white),
-    };
+    final (background, foreground) = muted
+        ? (c.backgroundSecondary, c.textSecondary)
+        : switch (variant) {
+            OloidButtonVariant.primary => (
+              color ?? c.primary,
+              color == null ? c.onPrimary : Colors.white,
+            ),
+            OloidButtonVariant.tonal => (
+              (color ?? c.primary).withValues(alpha: 0.1),
+              color ?? c.primary,
+            ),
+            OloidButtonVariant.secondary => (
+              color ?? c.secondary,
+              // 보조 색을 따로 정하지 않았으면 본문보다 한 단계 옅은 글자색을 쓴다.
+              color != null || c.secondary == c.surface
+                  ? c.textPrimary.withValues(alpha: 0.7)
+                  : c.onSecondary,
+            ),
+            OloidButtonVariant.destructive => (color ?? c.danger, Colors.white),
+          };
 
     final style = ElevatedButton.styleFrom(
-      backgroundColor: background,
+      backgroundColor: onGlass ? Colors.transparent : background,
       foregroundColor: foreground,
-      disabledBackgroundColor: c.backgroundSecondary,
+      disabledBackgroundColor: onGlass
+          ? Colors.transparent
+          : c.backgroundSecondary,
+      shadowColor: onGlass ? Colors.transparent : null,
       disabledForegroundColor: c.textSecondary,
       padding: EdgeInsets.symmetric(
         vertical: dense ? 10 : 16,
         horizontal: dense ? 16 : 20,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OloidRadius.button),
+        borderRadius: BorderRadius.circular(radius ?? OloidRadius.button),
       ),
       elevation: 0,
     );

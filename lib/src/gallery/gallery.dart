@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../components/ai_card.dart';
 import '../components/ai_sparkle_icon.dart';
@@ -13,6 +14,9 @@ import '../components/sheets.dart';
 import '../components/shimmer_border.dart';
 import '../components/surfaces.dart';
 import '../components/toast.dart';
+import '../glass/glass_button.dart';
+import '../glass/glass_segmented_control.dart';
+import '../glass/glass_surface.dart';
 import '../tokens/colors.dart';
 import '../tokens/tokens.dart';
 import '../tokens/typography.dart';
@@ -47,8 +51,8 @@ class OloidGallery extends StatelessWidget {
                       ? null
                       : IconButton(
                           onPressed: onToggleTheme,
-                          icon: Icon(
-                            Icons.contrast_rounded,
+                          icon: FaIcon(
+                            FontAwesomeIcons.circleHalfStroke,
                             color: c.textPrimary,
                           ),
                         ),
@@ -144,13 +148,13 @@ class OloidGallery extends StatelessWidget {
               ),
               const OloidSectionHeader('설정'),
               OloidSettingRow(
-                icon: Icons.notifications_none_rounded,
+                icon: FontAwesomeIcons.bell,
                 title: '알림',
                 subtitle: '매일 저녁 9시',
                 onTap: () {},
               ),
               OloidSettingRow(
-                icon: Icons.dark_mode_outlined,
+                icon: FontAwesomeIcons.moon,
                 title: '다크 모드',
                 trailing: Switch(value: false, onChanged: (_) {}),
               ),
@@ -176,7 +180,7 @@ class OloidGallery extends StatelessWidget {
                       label: '보조 액션',
                       variant: OloidButtonVariant.tonal,
                       dense: true,
-                      icon: const Icon(Icons.add_rounded),
+                      icon: const FaIcon(FontAwesomeIcons.plus),
                       onPressed: () {},
                     ),
                     const SizedBox(height: OloidSpacing.s3),
@@ -221,7 +225,7 @@ class OloidGallery extends StatelessWidget {
               const OloidSectionHeader('빈 상태'),
               const OloidEmptyState(
                 message: '아직 기록이 없어요',
-                icon: Icons.inbox_outlined,
+                icon: FontAwesomeIcons.inbox,
                 centered: false,
               ),
               const OloidSectionHeader('사진 뷰어'),
@@ -271,8 +275,8 @@ class OloidGallery extends StatelessWidget {
                                   bottom: 12,
                                   child: Row(
                                     children: [
-                                      Icon(
-                                        Icons.zoom_in_rounded,
+                                      FaIcon(
+                                        FontAwesomeIcons.magnifyingGlassPlus,
                                         color: Colors.white,
                                         size: 18,
                                       ),
@@ -286,8 +290,8 @@ class OloidGallery extends StatelessWidget {
                                         ),
                                       ),
                                       Spacer(),
-                                      Icon(
-                                        Icons.photo_library_outlined,
+                                      FaIcon(
+                                        FontAwesomeIcons.images,
                                         color: Colors.white,
                                         size: 16,
                                       ),
@@ -309,10 +313,7 @@ class OloidGallery extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: OloidSpacing.s2),
-                    Text(
-                      '핀치로 확대하고, 확대하지 않은 상태에서 아래로 당겨 닫아요.',
-                      style: caption,
-                    ),
+                    Text('핀치로 확대하고, 확대하지 않은 상태에서 아래로 당겨 닫아요.', style: caption),
                   ],
                 ),
               ),
@@ -331,28 +332,37 @@ class OloidGallery extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: OloidButton(
                   label: '더 보기 열기',
-                  onPressed: () => showOloidMoreSheet<void>(context,
-                      builder: (_) => const _MoreSheetDemo()),
+                  onPressed: () => showOloidMoreSheet<void>(
+                    context,
+                    builder: (_) => const _MoreSheetDemo(),
+                  ),
                 ),
               ),
               const OloidSectionHeader('캘린더 피커'),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Wrap(spacing: 8, runSpacing: 8, children: [
-                  for (final (label, range, time) in [
-                    ('날짜', false, false),
-                    ('날짜·시간', false, true),
-                    ('기간', true, false),
-                    ('기간·시간', true, true),
-                  ])
-                    OloidButton(
-                      label: label,
-                      expand: false,
-                      dense: true,
-                      onPressed: () => OloidCalendarPicker.show(context,
-                          rangeSelectionEnabled: range, showTimePicker: time),
-                    ),
-                ]),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final (label, range, time) in [
+                      ('날짜', false, false),
+                      ('날짜·시간', false, true),
+                      ('기간', true, false),
+                      ('기간·시간', true, true),
+                    ])
+                      OloidButton(
+                        label: label,
+                        expand: false,
+                        dense: true,
+                        onPressed: () => OloidCalendarPicker.show(
+                          context,
+                          rangeSelectionEnabled: range,
+                          showTimePicker: time,
+                        ),
+                      ),
+                  ],
+                ),
               ),
               // 아래 섹션은 골든(상단 1200px)에 잡히지 않도록 맨 끝에 둔다.
               const OloidSectionHeader('하위 페이지 헤더'),
@@ -383,8 +393,8 @@ class OloidGallery extends StatelessWidget {
                       footer: Row(
                         children: [
                           Expanded(child: Text('기록 128개', style: caption)),
-                          Icon(
-                            Icons.chevron_right_rounded,
+                          FaIcon(
+                            FontAwesomeIcons.chevronRight,
                             color: c.textSecondary,
                           ),
                         ],
@@ -399,6 +409,11 @@ class OloidGallery extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const OloidSectionHeader('리퀴드 글래스'),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: _GlassDemo(),
               ),
               const OloidSectionHeader('AI 답변과 제안'),
               Padding(
@@ -443,7 +458,7 @@ class OloidGallery extends StatelessWidget {
                 title: '새 기록',
                 actions: [
                   OloidSheetButton(
-                    icon: Icons.check_rounded,
+                    icon: FontAwesomeIcons.check,
                     tooltip: '저장',
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -598,15 +613,13 @@ class _QuickEntryShimmerDemoState extends State<_QuickEntryShimmerDemo> {
               children: [
                 Text(
                   '지금 떠오른 걸 가볍게 남겨보세요',
-                  style: OloidTypography.body.copyWith(
-                    color: c.textSecondary,
-                  ),
+                  style: OloidTypography.body.copyWith(color: c.textSecondary),
                 ),
                 const SizedBox(height: OloidSpacing.s3),
                 Row(
                   children: [
-                    Icon(
-                      Icons.mic_none_rounded,
+                    FaIcon(
+                      FontAwesomeIcons.microphone,
                       color: c.textSecondary,
                       size: OloidIconSize.nav,
                     ),
@@ -618,7 +631,11 @@ class _QuickEntryShimmerDemoState extends State<_QuickEntryShimmerDemo> {
                       ),
                     ),
                     const Spacer(),
-                    Icon(Icons.send_rounded, color: c.primary, size: 20),
+                    FaIcon(
+                      FontAwesomeIcons.paperPlane,
+                      color: c.primary,
+                      size: 20,
+                    ),
                   ],
                 ),
               ],
@@ -711,12 +728,12 @@ class _DropdownDemoState extends State<_DropdownDemo> {
           OloidDropdownMenuItem(
             value: 'latest',
             label: '최신순',
-            icon: Icons.arrow_downward,
+            icon: FontAwesomeIcons.arrowDown,
           ),
           OloidDropdownMenuItem(
             value: 'oldest',
             label: '오래된순',
-            icon: Icons.arrow_upward,
+            icon: FontAwesomeIcons.arrowUp,
           ),
         ],
         onChanged: (value) {
@@ -739,31 +756,111 @@ class _MoreSheetDemoState extends State<_MoreSheetDemo> {
 
   @override
   Widget build(BuildContext context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          OloidMoreAction(
-            title: '공유하기',
-            icon: Icons.ios_share_rounded,
-            onTap: () => OloidToast.info(context, '공유 액션을 연결하는 예제예요'),
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      OloidMoreAction(
+        title: '공유하기',
+        icon: FontAwesomeIcons.arrowUpFromBracket,
+        onTap: () => OloidToast.info(context, '공유 액션을 연결하는 예제예요'),
+      ),
+      const SizedBox(height: 8),
+      OloidMoreSwitch(
+        title: '추천에서 제외하기',
+        description: '기록은 목록에 그대로 남아요.',
+        value: _hidden,
+        onChanged: (value) => setState(() => _hidden = value),
+      ),
+      const SizedBox(height: 24),
+      const OloidMetadataCard(
+        items: [
+          OloidMetadataItem(
+            icon: FontAwesomeIcons.clock,
+            label: '작성일',
+            value: '2026. 12. 03',
           ),
-          const SizedBox(height: 8),
-          OloidMoreSwitch(
-            title: '추천에서 제외하기',
-            description: '기록은 목록에 그대로 남아요.',
-            value: _hidden,
-            onChanged: (value) => setState(() => _hidden = value),
+          OloidMetadataItem(
+            icon: FontAwesomeIcons.penToSquare,
+            label: '수정일',
+            value: '2026. 12. 03',
           ),
-          const SizedBox(height: 24),
-          const OloidMetadataCard(items: [
-            OloidMetadataItem(
-                icon: Icons.schedule_rounded,
-                label: '작성일',
-                value: '2026. 12. 03'),
-            OloidMetadataItem(
-                icon: Icons.edit_outlined, label: '수정일', value: '2026. 12. 03'),
-            OloidMetadataItem(
-                icon: Icons.text_fields, label: '글자 수', value: '128'),
-          ]),
+          OloidMetadataItem(
+            icon: FontAwesomeIcons.font,
+            label: '글자 수',
+            value: '128',
+          ),
         ],
-      );
+      ),
+    ],
+  );
+}
+
+class _GlassDemo extends StatefulWidget {
+  const _GlassDemo();
+
+  @override
+  State<_GlassDemo> createState() => _GlassDemoState();
+}
+
+class _GlassDemoState extends State<_GlassDemo> {
+  int _segment = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = OloidColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(OloidSpacing.row),
+      // 유리는 뒤에 색이 있어야 보인다.
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(OloidRadius.pill),
+        gradient: LinearGradient(colors: [c.primary, c.favorite, c.todo]),
+      ),
+      child: Column(
+        spacing: OloidSpacing.row,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              OloidGlassButton(
+                sfSymbol: 'chevron.left',
+                icon: FontAwesomeIcons.chevronLeft,
+                semanticLabel: '뒤로',
+                onPressed: () {},
+              ),
+              OloidGlassSurface(
+                radius: 22,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  child: Text(
+                    '떠 있는 면',
+                    style: OloidTypography.bodyStrong.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+              OloidGlassButton(
+                sfSymbol: 'plus',
+                icon: FontAwesomeIcons.plus,
+                semanticLabel: '추가',
+                prominent: true,
+                onPressed: () {},
+              ),
+            ],
+          ),
+          OloidGlassSegmentedControl(
+            segments: const [
+              OloidGlassSegment(label: '일'),
+              OloidGlassSegment(label: '주'),
+              OloidGlassSegment(label: '월'),
+            ],
+            selectedIndex: _segment,
+            onChanged: (index) => setState(() => _segment = index),
+          ),
+        ],
+      ),
+    );
+  }
 }

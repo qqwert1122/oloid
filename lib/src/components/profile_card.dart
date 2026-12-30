@@ -22,7 +22,10 @@ class OloidProfileCard extends StatelessWidget {
     this.footer,
     this.onTap,
     this.borderOnly = false,
+    this.borderRadius = OloidRadius.button,
   });
+
+  final double borderRadius;
 
   final String title;
   final Widget? avatar;
@@ -73,7 +76,7 @@ class OloidProfileCard extends StatelessWidget {
     return Material(
       color: borderOnly ? Colors.transparent : colors.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(OloidRadius.button),
+        borderRadius: BorderRadius.circular(borderRadius),
         side: borderOnly
             ? BorderSide(color: colors.backgroundSecondary)
             : BorderSide.none,
@@ -84,10 +87,7 @@ class OloidProfileCard extends StatelessWidget {
         children: [
           InkWell(
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: header,
-            ),
+            child: Padding(padding: const EdgeInsets.all(18), child: header),
           ),
           if (footer != null) ...[
             Divider(
@@ -130,10 +130,7 @@ class _ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        if (avatar != null) ...[
-          avatar!,
-          const SizedBox(width: 14),
-        ],
+        if (avatar != null) ...[avatar!, const SizedBox(width: 14)],
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,9 +209,7 @@ class _GuestHeader extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Text(
               hint,
-              style: OloidTypography.body.copyWith(
-                color: colors.textSecondary,
-              ),
+              style: OloidTypography.body.copyWith(color: colors.textSecondary),
             ),
           ),
         ),
@@ -252,10 +247,7 @@ class _DashedRoundedRectPainter extends CustomPainter {
       var distance = 0.0;
       while (distance < metric.length) {
         canvas.drawPath(
-          metric.extractPath(
-            distance,
-            math.min(distance + 7, metric.length),
-          ),
+          metric.extractPath(distance, math.min(distance + 7, metric.length)),
           paint,
         );
         distance += 19;

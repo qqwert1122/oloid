@@ -110,6 +110,7 @@ class OloidAiBubble extends StatelessWidget {
     this.maxWidth = 292,
     this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
     this.borderRadius = 18,
+    this.gradient = false,
   });
 
   final String label;
@@ -117,6 +118,9 @@ class OloidAiBubble extends StatelessWidget {
   final double maxWidth;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
+
+  /// AI 카드와 같은 그라데이션 면으로 그린다. 기본은 옅은 테두리의 흰 면.
+  final bool gradient;
 
   @override
   Widget build(BuildContext context) {
@@ -132,21 +136,23 @@ class OloidAiBubble extends StatelessWidget {
           borderRadius: radius,
           child: Ink(
             padding: padding,
-            decoration: BoxDecoration(
-              color: colors.background,
-              borderRadius: radius,
-              border: Border.all(
-                color: colors.textPrimary.withValues(alpha: 0.08),
-                width: 0.7,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.textPrimary.withValues(alpha: 0.035),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
+            decoration: gradient
+                ? OloidAiDecoration.card(context, radius: borderRadius)
+                : BoxDecoration(
+                    color: colors.background,
+                    borderRadius: radius,
+                    border: Border.all(
+                      color: colors.textPrimary.withValues(alpha: 0.08),
+                      width: 0.7,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: colors.textPrimary.withValues(alpha: 0.035),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
             child: Text(
               label,
               textAlign: TextAlign.left,

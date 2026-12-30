@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
@@ -13,10 +14,7 @@ import '../tokens/typography.dart';
 /// 확대되지 않은 상태에서 아래로 당기면 뷰어가 닫힌다. 여러 장일 때는
 /// 현재 순서를 우측 상단에 표시한다.
 class OloidPhotoViewer extends StatefulWidget {
-  const OloidPhotoViewer._({
-    required this.photos,
-    required this.initialIndex,
-  });
+  const OloidPhotoViewer._({required this.photos, required this.initialIndex});
 
   final List<Widget> photos;
   final int initialIndex;
@@ -68,15 +66,14 @@ class _OloidPhotoViewerState extends State<OloidPhotoViewer>
     super.initState();
     _currentIndex = widget.initialIndex;
     _pageController = PageController(initialPage: widget.initialIndex);
-    _resetController = AnimationController(
-      vsync: this,
-      duration: OloidMotion.fast,
-    )..addListener(() {
-        final animation = _resetAnimation;
-        if (mounted && animation != null) {
-          setState(() => _dragOffset = animation.value);
-        }
-      });
+    _resetController =
+        AnimationController(vsync: this, duration: OloidMotion.fast)
+          ..addListener(() {
+            final animation = _resetAnimation;
+            if (mounted && animation != null) {
+              setState(() => _dragOffset = animation.value);
+            }
+          });
   }
 
   @override
@@ -139,10 +136,10 @@ class _OloidPhotoViewerState extends State<OloidPhotoViewer>
                   ),
                   builder: (context, index) =>
                       PhotoViewGalleryPageOptions.customChild(
-                    child: widget.photos[index],
-                    minScale: PhotoViewComputedScale.contained,
-                    maxScale: PhotoViewComputedScale.covered * 3,
-                  ),
+                        child: widget.photos[index],
+                        minScale: PhotoViewComputedScale.contained,
+                        maxScale: PhotoViewComputedScale.covered * 3,
+                      ),
                   scaleStateChangedCallback: (state) {
                     final zoomed = state != PhotoViewScaleState.initial;
                     if (zoomed != _isZoomed && mounted) {
@@ -175,7 +172,7 @@ class _OloidPhotoViewerState extends State<OloidPhotoViewer>
                       children: [
                         _ViewerChromeButton(
                           tooltip: '닫기',
-                          icon: Icons.close_rounded,
+                          icon: FontAwesomeIcons.xmark,
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                         if (widget.photos.length > 1)
@@ -186,8 +183,9 @@ class _OloidPhotoViewerState extends State<OloidPhotoViewer>
                             ),
                             decoration: BoxDecoration(
                               color: Colors.black54,
-                              borderRadius:
-                                  BorderRadius.circular(OloidRadius.pill),
+                              borderRadius: BorderRadius.circular(
+                                OloidRadius.pill,
+                              ),
                             ),
                             child: Text(
                               '${_currentIndex + 1} / ${widget.photos.length}',
@@ -217,7 +215,7 @@ class _ViewerChromeButton extends StatelessWidget {
   });
 
   final String tooltip;
-  final IconData icon;
+  final FaIconData icon;
   final VoidCallback onPressed;
 
   @override
@@ -229,7 +227,7 @@ class _ViewerChromeButton extends StatelessWidget {
       child: IconButton(
         tooltip: tooltip,
         onPressed: onPressed,
-        icon: Icon(icon, color: Colors.white),
+        icon: FaIcon(icon, color: Colors.white),
         splashColor: c.primary.withValues(alpha: 0.2),
       ),
     );

@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 class OloidColors extends ThemeExtension<OloidColors> {
   const OloidColors({
     required this.primary,
+    Color? secondary,
     required this.background,
     required this.backgroundSecondary,
     required this.surface,
@@ -29,13 +30,33 @@ class OloidColors extends ThemeExtension<OloidColors> {
     required this.aiGradientEnd,
     required this.aiBorder,
     required this.aiInset,
-  });
+    this.aiIconStart = Colors.blueAccent,
+    this.aiIconEnd = Colors.indigoAccent,
+  }) : secondary = secondary ?? surface;
 
   /// memoaid 기본 브랜드 색(`Colors.indigoAccent`, #536DFE).
   static const Color defaultPrimary = Colors.indigoAccent;
 
   /// 주 액션, 선택 상태, progress, active highlight.
   final Color primary;
+
+  /// 보조 액션 색. 지정하지 않으면 기존 중립 surface를 쓴다.
+  final Color secondary;
+
+  /// secondary 배경 위의 글자·아이콘.
+  Color get onSecondary {
+    const dark = Color(0xFF333333);
+    final luminance = secondary.computeLuminance() + 0.05;
+    final darkContrast = luminance / (dark.computeLuminance() + 0.05);
+    final whiteContrast = 1.05 / luminance;
+    return darkContrast >= whiteContrast ? dark : Colors.white;
+  }
+
+  /// primary 배경 위의 글자·아이콘. 밝은 브랜드 색에는 짙은 전경을 쓴다.
+  Color get onPrimary =>
+      ThemeData.estimateBrightnessForColor(primary) == Brightness.light
+      ? const Color(0xFF333333)
+      : Colors.white;
 
   /// 페이지와 리스트 row 배경.
   final Color background;
@@ -74,15 +95,23 @@ class OloidColors extends ThemeExtension<OloidColors> {
   final Color aiBorder;
   final Color aiInset;
 
+  /// AI 별 아이콘 그라데이션의 시작과 끝. 앱의 AI 색을 바꿀 때 함께 바꾼다.
+  final Color aiIconStart;
+  final Color aiIconEnd;
+
   /// 리스트 row 사이 얇은 구분선.
   Color get divider => backgroundSecondary.withValues(alpha: 0.5);
 
   /// 중립 메타데이터(태그 등).
   Color get neutral => textPrimary;
 
-  factory OloidColors.light({Color primary = defaultPrimary}) {
+  factory OloidColors.light({
+    Color primary = defaultPrimary,
+    Color? secondary,
+  }) {
     return OloidColors(
       primary: primary,
+      secondary: secondary,
       background: Colors.white,
       backgroundSecondary: const Color(0xFFEBEBEB),
       surface: const Color(0xFFF7F7F7),
@@ -106,8 +135,9 @@ class OloidColors extends ThemeExtension<OloidColors> {
     );
   }
 
-  factory OloidColors.dark({Color primary = defaultPrimary}) {
-    return OloidColors.light(primary: primary).copyWith(
+  factory OloidColors.dark({Color primary = defaultPrimary, Color? secondary}) {
+    return OloidColors.light(primary: primary, secondary: secondary).copyWith(
+      secondary: secondary ?? const Color(0xFF2A2A2A),
       background: const Color(0xFF333333),
       backgroundSecondary: const Color(0xFF3C3C3C),
       surface: const Color(0xFF2A2A2A),
@@ -133,6 +163,7 @@ class OloidColors extends ThemeExtension<OloidColors> {
   @override
   OloidColors copyWith({
     Color? primary,
+    Color? secondary,
     Color? background,
     Color? backgroundSecondary,
     Color? surface,
@@ -153,9 +184,12 @@ class OloidColors extends ThemeExtension<OloidColors> {
     Color? aiGradientEnd,
     Color? aiBorder,
     Color? aiInset,
+    Color? aiIconStart,
+    Color? aiIconEnd,
   }) {
     return OloidColors(
       primary: primary ?? this.primary,
+      secondary: secondary ?? this.secondary,
       background: background ?? this.background,
       backgroundSecondary: backgroundSecondary ?? this.backgroundSecondary,
       surface: surface ?? this.surface,
@@ -176,6 +210,8 @@ class OloidColors extends ThemeExtension<OloidColors> {
       aiGradientEnd: aiGradientEnd ?? this.aiGradientEnd,
       aiBorder: aiBorder ?? this.aiBorder,
       aiInset: aiInset ?? this.aiInset,
+      aiIconStart: aiIconStart ?? this.aiIconStart,
+      aiIconEnd: aiIconEnd ?? this.aiIconEnd,
     );
   }
 
@@ -185,6 +221,7 @@ class OloidColors extends ThemeExtension<OloidColors> {
     Color l(Color a, Color b) => Color.lerp(a, b, t)!;
     return OloidColors(
       primary: l(primary, other.primary),
+      secondary: l(secondary, other.secondary),
       background: l(background, other.background),
       backgroundSecondary: l(backgroundSecondary, other.backgroundSecondary),
       surface: l(surface, other.surface),
@@ -205,6 +242,8 @@ class OloidColors extends ThemeExtension<OloidColors> {
       aiGradientEnd: l(aiGradientEnd, other.aiGradientEnd),
       aiBorder: l(aiBorder, other.aiBorder),
       aiInset: l(aiInset, other.aiInset),
+      aiIconStart: l(aiIconStart, other.aiIconStart),
+      aiIconEnd: l(aiIconEnd, other.aiIconEnd),
     );
   }
 }

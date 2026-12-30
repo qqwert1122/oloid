@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/material.dart';
 
 import '../tokens/colors.dart';
@@ -49,7 +50,8 @@ class OloidPinnedAppBar extends StatelessWidget {
           SizedBox(width: 48, child: leading1),
           SizedBox(width: 48, child: leading2),
           Expanded(
-            child: titleWidget ??
+            child:
+                titleWidget ??
                 Text(
                   title,
                   // 제목은 화면 이름이라 본문 글자색으로 또렷하게 그린다.
@@ -78,12 +80,12 @@ class OloidFloatingBar extends StatelessWidget {
     super.key,
     required this.placeholder,
     required this.onTap,
-    this.icon = Icons.add_rounded,
+    this.icon = FontAwesomeIcons.plus,
   });
 
   final String placeholder;
   final VoidCallback onTap;
-  final IconData icon;
+  final FaIconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +137,7 @@ class OloidFloatingBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Icon(icon, color: c.primary, size: 22),
+                  FaIcon(icon, color: c.primary, size: 22),
                 ],
               ),
             ),

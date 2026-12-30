@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
@@ -27,12 +28,12 @@ class OloidCalendarSelection {
   DateTime? get endDateTime => end == null ? null : _combine(end!, endTime);
 
   static DateTime _combine(DateTime date, TimeOfDay? time) => DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time?.hour ?? 0,
-        time?.minute ?? 0,
-      );
+    date.year,
+    date.month,
+    date.day,
+    time?.hour ?? 0,
+    time?.minute ?? 0,
+  );
 }
 
 /// MemoAid 스타일 캘린더. 두 날짜를 누르면 기간을 선택할 수 있다.
@@ -51,12 +52,13 @@ class OloidCalendarPicker extends StatefulWidget {
     this.firstDay,
     this.lastDay,
     this.rangeSelectionEnabled = false,
+    this.allowSingleDateInRange = false,
     this.showTimePicker = false,
     this.noTimeLabel = '시간 없음',
     this.addTimeLabel = '시간 추가',
     this.removeTimeLabel = '시간 빼기',
-  })  : assert(initialDate == null || initialRange == null),
-        assert(initialRange == null || rangeSelectionEnabled);
+  }) : assert(initialDate == null || initialRange == null),
+       assert(initialRange == null || rangeSelectionEnabled);
 
   final ValueChanged<OloidCalendarSelection> onConfirmed;
   final VoidCallback onClose;
@@ -67,6 +69,9 @@ class OloidCalendarPicker extends StatefulWidget {
   final DateTime? firstDay;
   final DateTime? lastDay;
   final bool rangeSelectionEnabled;
+
+  /// 기간 모드에서도 날짜 하나만 선택한 채 확정할 수 있다.
+  final bool allowSingleDateInRange;
   final bool showTimePicker;
   final String noTimeLabel;
   final String addTimeLabel;
@@ -82,40 +87,40 @@ class OloidCalendarPicker extends StatefulWidget {
     DateTime? firstDay,
     DateTime? lastDay,
     bool rangeSelectionEnabled = false,
+    bool allowSingleDateInRange = false,
     bool showTimePicker = false,
     String noTimeLabel = '시간 없음',
     String addTimeLabel = '시간 추가',
     String removeTimeLabel = '시간 빼기',
-  }) =>
-      showDialog<OloidCalendarSelection>(
-        context: context,
-        builder: (context) => Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          insetPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: SingleChildScrollView(
-              child: OloidCalendarPicker(
-                initialDate: initialDate,
-                initialRange: initialRange,
-                initialTime: initialTime,
-                initialEndTime: initialEndTime,
-                firstDay: firstDay,
-                lastDay: lastDay,
-                rangeSelectionEnabled: rangeSelectionEnabled,
-                showTimePicker: showTimePicker,
-                noTimeLabel: noTimeLabel,
-                addTimeLabel: addTimeLabel,
-                removeTimeLabel: removeTimeLabel,
-                onClose: () => Navigator.of(context).pop(),
-                onConfirmed: (value) => Navigator.of(context).pop(value),
-              ),
-            ),
+  }) => showDialog<OloidCalendarSelection>(
+    context: context,
+    builder: (context) => Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: SingleChildScrollView(
+          child: OloidCalendarPicker(
+            initialDate: initialDate,
+            initialRange: initialRange,
+            initialTime: initialTime,
+            initialEndTime: initialEndTime,
+            firstDay: firstDay,
+            lastDay: lastDay,
+            rangeSelectionEnabled: rangeSelectionEnabled,
+            allowSingleDateInRange: allowSingleDateInRange,
+            showTimePicker: showTimePicker,
+            noTimeLabel: noTimeLabel,
+            addTimeLabel: addTimeLabel,
+            removeTimeLabel: removeTimeLabel,
+            onClose: () => Navigator.of(context).pop(),
+            onConfirmed: (value) => Navigator.of(context).pop(value),
           ),
         ),
-      );
+      ),
+    ),
+  );
 
   @override
   State<OloidCalendarPicker> createState() => _OloidCalendarPickerState();
@@ -194,7 +199,9 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
 
   bool get _canConfirm =>
       _start != null &&
-      (!widget.rangeSelectionEnabled || _end != null) &&
+      (!widget.rangeSelectionEnabled ||
+          widget.allowSingleDateInRange ||
+          _end != null) &&
       !_invalidTimeRange;
 
   void _selectDay(DateTime day, DateTime focused) {
@@ -237,32 +244,40 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
             children: [
               Row(
                 children: [
-                  _circleButton(Icons.close_rounded, m.closeButtonTooltip,
-                      widget.onClose),
+                  _circleButton(
+                    FontAwesomeIcons.xmark,
+                    m.closeButtonTooltip,
+                    widget.onClose,
+                  ),
                   Expanded(
                     child: Center(
-                      child: !_timeView &&
+                      child:
+                          !_timeView &&
                               !DateUtils.isSameMonth(_focused, DateTime.now())
                           ? OutlinedButton(
-                              onPressed: () => setState(() =>
-                                  _focused = _bounded(_day(DateTime.now()))),
+                              onPressed: () => setState(
+                                () => _focused = _bounded(_day(DateTime.now())),
+                              ),
                               child: Text(m.currentDateLabel),
                             )
                           : const SizedBox.shrink(),
                     ),
                   ),
                   _circleButton(
-                      Icons.check_rounded,
-                      m.okButtonLabel,
-                      _canConfirm
-                          ? () => widget.onConfirmed(OloidCalendarSelection(
-                                start: _start!,
-                                end: _end,
-                                startTime: _startTime,
-                                endTime: _endTime,
-                              ))
-                          : null,
-                      filled: true),
+                    FontAwesomeIcons.check,
+                    m.okButtonLabel,
+                    _canConfirm
+                        ? () => widget.onConfirmed(
+                            OloidCalendarSelection(
+                              start: _start!,
+                              end: _end,
+                              startTime: _startTime,
+                              endTime: _endTime,
+                            ),
+                          )
+                        : null,
+                    filled: true,
+                  ),
                 ],
               ),
               const SizedBox(height: 6),
@@ -270,15 +285,19 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
               if (widget.showTimePicker) ...[
                 const SizedBox(height: 6),
                 if (widget.rangeSelectionEnabled)
-                  Row(children: [
-                    _endpointButton(m.dateRangeStartLabel, false),
-                    const SizedBox(width: 8),
-                    _endpointButton(m.dateRangeEndLabel, true),
-                  ]),
+                  Row(
+                    children: [
+                      _endpointButton(m.dateRangeStartLabel, false),
+                      const SizedBox(width: 8),
+                      _endpointButton(m.dateRangeEndLabel, true),
+                    ],
+                  ),
                 _buildTimeRow(c, m),
                 if (_invalidTimeRange)
-                  Text(m.invalidDateRangeLabel,
-                      style: OloidTypography.caption.copyWith(color: c.danger)),
+                  Text(
+                    m.invalidDateRangeLabel,
+                    style: OloidTypography.caption.copyWith(color: c.danger),
+                  ),
               ],
             ],
           ),
@@ -288,10 +307,14 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
   }
 
   Widget _buildCalendar(OloidColors c, MaterialLocalizations m) {
-    final normal =
-        OloidTypography.body.copyWith(fontSize: 14, color: c.textPrimary);
-    final selected =
-        normal.copyWith(color: Colors.white, fontWeight: FontWeight.w600);
+    final normal = OloidTypography.body.copyWith(
+      fontSize: 14,
+      color: c.textPrimary,
+    );
+    final selected = normal.copyWith(
+      color: Colors.white,
+      fontWeight: FontWeight.w600,
+    );
     final decoration = BoxDecoration(color: c.primary, shape: BoxShape.circle);
     return TableCalendar<void>(
       firstDay: _first,
@@ -314,33 +337,48 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
         formatButtonVisible: false,
         titleCentered: true,
         titleTextFormatter: (date, _) => m.formatMonthYear(date),
-        titleTextStyle: OloidTypography.headline
-            .copyWith(color: c.textPrimary, fontWeight: FontWeight.w700),
-        leftChevronIcon:
-            Icon(Icons.chevron_left_rounded, size: 18, color: c.textPrimary),
-        rightChevronIcon:
-            Icon(Icons.chevron_right_rounded, size: 18, color: c.textPrimary),
+        titleTextStyle: OloidTypography.headline.copyWith(
+          color: c.textPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+        leftChevronIcon: FaIcon(
+          FontAwesomeIcons.chevronLeft,
+          size: 18,
+          color: c.textPrimary,
+        ),
+        rightChevronIcon: FaIcon(
+          FontAwesomeIcons.chevronRight,
+          size: 18,
+          color: c.textPrimary,
+        ),
       ),
       calendarBuilders: CalendarBuilders<void>(
         dowBuilder: (context, day) => Center(
-            child: Text(
-          m.narrowWeekdays[day.weekday % 7],
-          style: OloidTypography.caption
-              .copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
-        )),
+          child: Text(
+            m.narrowWeekdays[day.weekday % 7],
+            style: OloidTypography.caption.copyWith(
+              color: c.textSecondary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
       ),
       calendarStyle: CalendarStyle(
         cellMargin: const EdgeInsets.all(3),
         cellPadding: EdgeInsets.zero,
         defaultTextStyle: normal,
         weekendTextStyle: normal,
-        outsideTextStyle:
-            normal.copyWith(color: c.textSecondary.withValues(alpha: 0.7)),
-        disabledTextStyle:
-            normal.copyWith(color: c.textSecondary.withValues(alpha: 0.4)),
+        outsideTextStyle: normal.copyWith(
+          color: c.textSecondary.withValues(alpha: 0.7),
+        ),
+        disabledTextStyle: normal.copyWith(
+          color: c.textSecondary.withValues(alpha: 0.4),
+        ),
         todayDecoration: const BoxDecoration(shape: BoxShape.circle),
-        todayTextStyle:
-            normal.copyWith(color: c.primary, fontWeight: FontWeight.w600),
+        todayTextStyle: normal.copyWith(
+          color: c.primary,
+          fontWeight: FontWeight.w600,
+        ),
         selectedDecoration: decoration,
         selectedTextStyle: selected,
         rangeStartDecoration: decoration,
@@ -354,20 +392,21 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
   }
 
   Widget _endpointButton(String label, bool end) => Expanded(
-        child: TextButton(
-          onPressed: end && _end == null
-              ? null
-              : () => setState(() {
-                    _editingEnd = end;
-                    _timeView = false;
-                  }),
-          style: TextButton.styleFrom(
-              backgroundColor: _editingEnd == end
-                  ? OloidColors.of(context).backgroundSecondary
-                  : null),
-          child: Text(label),
-        ),
-      );
+    child: TextButton(
+      onPressed: end && _end == null
+          ? null
+          : () => setState(() {
+              _editingEnd = end;
+              _timeView = false;
+            }),
+      style: TextButton.styleFrom(
+        backgroundColor: _editingEnd == end
+            ? OloidColors.of(context).backgroundSecondary
+            : null,
+      ),
+      child: Text(label),
+    ),
+  );
 
   Widget _buildTimePicker() {
     final time = _time ?? const TimeOfDay(hour: 9, minute: 0);
@@ -380,7 +419,8 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
         use24hFormat: MediaQuery.of(context).alwaysUse24HourFormat,
         initialDateTime: DateTime(2000, 1, 1, time.hour, time.minute),
         onDateTimeChanged: (date) => setState(
-            () => _setTime(TimeOfDay(hour: date.hour, minute: date.minute))),
+          () => _setTime(TimeOfDay(hour: date.hour, minute: date.minute)),
+        ),
       ),
     );
   }
@@ -388,25 +428,30 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
   Widget _buildTimeRow(OloidColors c, MaterialLocalizations m) {
     final hasTime = _time != null;
     final color = hasTime ? c.textPrimary : c.textSecondary;
-    return Row(children: [
-      Expanded(
+    return Row(
+      children: [
+        Expanded(
           child: TextButton.icon(
-        style:
-            TextButton.styleFrom(alignment: AlignmentDirectional.centerStart),
-        onPressed: hasTime && !_timeView ? _openTime : null,
-        icon: Icon(Icons.schedule_rounded, size: 16, color: color),
-        label: Text(hasTime ? _time!.format(context) : widget.noTimeLabel,
-            style: OloidTypography.body.copyWith(color: color)),
-      )),
-      SizedBox(
+            style: TextButton.styleFrom(
+              alignment: AlignmentDirectional.centerStart,
+            ),
+            onPressed: hasTime && !_timeView ? _openTime : null,
+            icon: FaIcon(FontAwesomeIcons.clock, size: 16, color: color),
+            label: Text(
+              hasTime ? _time!.format(context) : widget.noTimeLabel,
+              style: OloidTypography.body.copyWith(color: color),
+            ),
+          ),
+        ),
+        SizedBox(
           width: 44,
           height: 44,
           child: IconButton(
             tooltip: _timeView
                 ? m.datePickerHelpText
                 : hasTime
-                    ? widget.removeTimeLabel
-                    : widget.addTimeLabel,
+                ? widget.removeTimeLabel
+                : widget.addTimeLabel,
             onPressed: () {
               HapticFeedback.lightImpact();
               if (_timeView) {
@@ -420,35 +465,39 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
             icon: CustomPaint(
               painter: _DottedCirclePainter(color: c.textSecondary),
               child: SizedBox(
-                  width: 32,
-                  height: 32,
-                  child: Icon(
-                    _timeView
-                        ? Icons.calendar_month_rounded
-                        : hasTime
-                            ? Icons.close_rounded
-                            : Icons.add_rounded,
-                    size: 16,
-                    color: c.textPrimary,
-                  )),
+                width: 32,
+                height: 32,
+                child: FaIcon(
+                  _timeView
+                      ? FontAwesomeIcons.calendarDays
+                      : hasTime
+                      ? FontAwesomeIcons.xmark
+                      : FontAwesomeIcons.plus,
+                  size: 16,
+                  color: c.textPrimary,
+                ),
+              ),
             ),
-          )),
-    ]);
+          ),
+        ),
+      ],
+    );
   }
 
   void _openTime() => setState(() {
-        _setTime(_time ?? const TimeOfDay(hour: 9, minute: 0));
-        _start ??= _bounded(_day(DateTime.now()));
-        _timeView = true;
-      });
+    _setTime(_time ?? const TimeOfDay(hour: 9, minute: 0));
+    _start ??= _bounded(_day(DateTime.now()));
+    _timeView = true;
+  });
 
-  Widget _circleButton(IconData icon, String label, VoidCallback? onPressed,
-      {bool filled = false}) {
+  Widget _circleButton(
+    FaIconData icon,
+    String label,
+    VoidCallback? onPressed, {
+    bool filled = false,
+  }) {
     final c = OloidColors.of(context);
-    // 화면 읽기에는 이름을 tooltip이 아니라 label로 알린다. iOS는 label·값·힌트·
-    // 액션이 모두 없는 노드를 내놓지 않아서, tooltip만 있으면 아직 누를 수 없는
-    // 확인 버튼이 사라진다. 둘 다 알리면 이름이 두 번 읽히므로 tooltip은
-    // semantics에서 빼고, 버튼과 한 노드가 되게 묶는다(OloidSheetButton과 같다).
+    // OloidSheetButton과 같은 이유로 이름을 tooltip이 아니라 label로 알린다.
     return MergeSemantics(
       child: Tooltip(
         message: label,
@@ -458,12 +507,12 @@ class _OloidCalendarPickerState extends State<OloidCalendarPicker> {
           style: IconButton.styleFrom(
             backgroundColor: filled ? c.primary : c.backgroundSecondary,
             disabledBackgroundColor: c.primary.withValues(alpha: 0.3),
-            foregroundColor: filled ? Colors.white : c.textPrimary,
+            foregroundColor: filled ? c.onPrimary : c.textPrimary,
             disabledForegroundColor: Colors.white,
             fixedSize: const Size(42, 42),
             padding: const EdgeInsets.all(12),
           ),
-          icon: Icon(icon, size: 18, semanticLabel: label),
+          icon: FaIcon(icon, size: 18, semanticLabel: label),
         ),
       ),
     );
@@ -483,8 +532,9 @@ class _DottedCirclePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..color = color;
     final rect = Rect.fromCircle(
-        center: size.center(Offset.zero),
-        radius: size.shortestSide / 2 - paint.strokeWidth / 2);
+      center: size.center(Offset.zero),
+      radius: size.shortestSide / 2 - paint.strokeWidth / 2,
+    );
     for (var i = 0; i < 14; i++) {
       canvas.drawArc(rect, i * sweep, sweep * 0.5, false, paint);
     }

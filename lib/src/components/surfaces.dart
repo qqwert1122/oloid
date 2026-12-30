@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -5,7 +6,7 @@ import '../tokens/colors.dart';
 import '../tokens/tokens.dart';
 import '../tokens/typography.dart';
 
-/// 홈·탭 등 최상위 화면 제목. 뒤로가기가 없는 곳에 무거운 AppBar 대신 둔다.
+/// 홈·탭 등 최상위 화면 제목. 하위 페이지에는 OloidSubpageHeader를 쓴다.
 class OloidPageTitle extends StatelessWidget {
   const OloidPageTitle(this.text, {super.key, this.trailing});
 
@@ -26,7 +27,7 @@ class OloidPageTitle extends StatelessWidget {
               ),
             ),
           ),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
     );
@@ -59,10 +60,11 @@ class OloidSubpageHeader extends StatelessWidget {
         children: [
           IconButton(
             onPressed: onBack,
-            tooltip: backTooltip ??
+            tooltip:
+                backTooltip ??
                 MaterialLocalizations.of(context).backButtonTooltip,
-            icon: Icon(
-              Icons.chevron_left_rounded,
+            icon: FaIcon(
+              FontAwesomeIcons.chevronLeft,
               size: 18,
               color: colors.textSecondary,
             ),
@@ -76,7 +78,7 @@ class OloidSubpageHeader extends StatelessWidget {
               style: OloidTypography.title.copyWith(color: colors.textPrimary),
             ),
           ),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
     );
@@ -91,6 +93,7 @@ class OloidListRow extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(OloidSpacing.row),
     this.showDivider = true,
+    this.color,
   });
 
   final Widget child;
@@ -98,11 +101,14 @@ class OloidListRow extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final bool showDivider;
 
+  /// row 배경. 없으면 [OloidColors.background].
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
     final c = OloidColors.of(context);
     return Material(
-      color: c.background,
+      color: color ?? c.background,
       child: InkWell(
         onTap: onTap,
         child: Container(
@@ -139,21 +145,21 @@ class OloidChip extends StatelessWidget {
 
   /// `#태그`. 중립 색.
   const OloidChip.tag(String name, {Key? key, VoidCallback? onTap})
-      : this._semantic(null, key: key, label: '#$name', onTap: onTap);
+    : this._semantic(null, key: key, label: '#$name', onTap: onTap);
 
   /// `@사람`. person 색.
   const OloidChip.person(String name, {Key? key, VoidCallback? onTap})
-      : this._semantic(_personColor, key: key, label: '@$name', onTap: onTap);
+    : this._semantic(_personColor, key: key, label: '@$name', onTap: onTap);
 
   /// 장소 아이콘 + 이름. location 색.
   const OloidChip.location(String name, {Key? key, VoidCallback? onTap})
-      : this._semantic(
-          _locationColor,
-          key: key,
-          label: name,
-          icon: Icons.location_on_rounded,
-          onTap: onTap,
-        );
+    : this._semantic(
+        _locationColor,
+        key: key,
+        label: name,
+        icon: FontAwesomeIcons.locationDot,
+        onTap: onTap,
+      );
 
   static Color _personColor(OloidColors c) => c.person;
   static Color _locationColor(OloidColors c) => c.location;
@@ -162,7 +168,7 @@ class OloidChip extends StatelessWidget {
 
   /// 의미 색. 없으면 중립(textPrimary).
   final Color? color;
-  final IconData? icon;
+  final FaIconData? icon;
   final VoidCallback? onTap;
   final Color Function(OloidColors)? _semantic;
 
@@ -180,7 +186,7 @@ class OloidChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: OloidIconSize.metadata, color: accent),
+            FaIcon(icon, size: OloidIconSize.metadata, color: accent),
             const SizedBox(width: 2),
           ],
           Text(label, style: OloidTypography.caption.copyWith(color: accent)),
@@ -255,12 +261,13 @@ class OloidSettingRow extends StatelessWidget {
     this.iconColor,
     this.trailing,
     this.onTap,
+    this.destructive = false,
     this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
   });
 
   final String title;
   final String? subtitle;
-  final IconData? icon;
+  final FaIconData? icon;
 
   /// 상태를 알리는 아이콘일 때만 의미 색을 준다. 기본은 textSecondary.
   final Color? iconColor;
@@ -268,6 +275,9 @@ class OloidSettingRow extends StatelessWidget {
   /// 없고 [onTap]이 있으면 chevron을 그린다.
   final Widget? trailing;
   final VoidCallback? onTap;
+
+  /// 계정 삭제처럼 되돌릴 수 없는 항목. 아이콘과 제목을 danger 색으로 그린다.
+  final bool destructive;
 
   /// 패널 안에 넣을 때는 좌우 여백을 0으로 둔다.
   final EdgeInsetsGeometry padding;
@@ -287,10 +297,17 @@ class OloidSettingRow extends StatelessWidget {
         child: Row(
           children: [
             if (icon != null) ...[
-              Icon(
-                icon,
-                size: OloidIconSize.nav,
-                color: iconColor ?? c.textSecondary,
+              // 아이콘마다 폭이 달라도 제목 시작점이 같도록 칸을 고정한다.
+              SizedBox(
+                width: OloidIconSize.nav + 6,
+                child: Center(
+                  child: FaIcon(
+                    icon,
+                    size: OloidIconSize.nav,
+                    color:
+                        iconColor ?? (destructive ? c.danger : c.textSecondary),
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
             ],
@@ -302,7 +319,7 @@ class OloidSettingRow extends StatelessWidget {
                     title,
                     style: OloidTypography.body.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: c.textPrimary,
+                      color: destructive ? c.danger : c.textPrimary,
                     ),
                   ),
                   if (subtitle != null)
@@ -318,8 +335,8 @@ class OloidSettingRow extends StatelessWidget {
             if (trailing != null)
               trailing!
             else if (onTap != null)
-              Icon(
-                Icons.chevron_right_rounded,
+              FaIcon(
+                FontAwesomeIcons.chevronRight,
                 size: OloidIconSize.nav,
                 color: c.textSecondary,
               ),
@@ -341,7 +358,7 @@ class OloidEmptyState extends StatelessWidget {
   });
 
   final String message;
-  final IconData? icon;
+  final FaIconData? icon;
   final bool centered;
 
   @override
@@ -351,7 +368,7 @@ class OloidEmptyState extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[
-          Icon(icon, size: OloidIconSize.picker, color: c.textSecondary),
+          FaIcon(icon, size: OloidIconSize.picker, color: c.textSecondary),
           const SizedBox(height: 8),
         ],
         Text(

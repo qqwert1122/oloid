@@ -1,3 +1,4 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -6,6 +7,7 @@ import '../tokens/tokens.dart';
 import '../tokens/typography.dart';
 import 'button.dart';
 import 'pull_down_dismiss.dart';
+import 'sheet_dismissible.dart';
 
 /// sheet 상단 중앙의 drag handle.
 class OloidDragHandle extends StatelessWidget {
@@ -13,18 +15,35 @@ class OloidDragHandle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 40,
-        height: 4,
-        margin: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: OloidColors.of(context).backgroundSecondary,
-          borderRadius: BorderRadius.circular(2),
+    return OloidSheetDragRegion(
+      child: Center(
+        child: Container(
+          width: 40,
+          height: 4,
+          margin: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: OloidColors.of(context).backgroundSecondary,
+            borderRadius: BorderRadius.circular(2),
+          ),
         ),
       ),
     );
   }
+}
+
+/// 앱에서 공통 시트 헤더 버튼의 배경을 지정한다.
+class OloidSheetHeaderStyle extends InheritedWidget {
+  const OloidSheetHeaderStyle({
+    super.key,
+    required this.background,
+    required super.child,
+  });
+
+  final Widget Function(Widget button, Color? tint) background;
+
+  @override
+  bool updateShouldNotify(OloidSheetHeaderStyle oldWidget) =>
+      oldWidget.background != background;
 }
 
 /// sheet 상단 바의 원형 버튼(닫기·수정·저장·더보기 등).
@@ -37,18 +56,31 @@ class OloidDragHandle extends StatelessWidget {
 class OloidSheetButton extends StatelessWidget {
   const OloidSheetButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     required this.tooltip,
     required this.onPressed,
     this.iconColor,
-  });
+    this.backgroundColor,
+    this.iconSize,
+  }) : assert(
+         (icon == null) != (iconWidget == null),
+         'icon과 iconWidget 중 하나만 준다.',
+       );
 
   static const double size = 42;
 
-  final IconData icon;
+  final FaIconData? icon;
+
+  /// FontAwesome에 없는 직접 그린 아이콘. [IconTheme]으로 크기와 색을 받는다.
+  final Widget? iconWidget;
   final String tooltip;
   final VoidCallback? onPressed;
   final Color? iconColor;
+
+  /// 의미 있는 주 액션에 배경색을 줄 때 사용한다. 기본은 중립 회색이다.
+  final Color? backgroundColor;
+  final double? iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -58,41 +90,58 @@ class OloidSheetButton extends StatelessWidget {
     final color = !enabled
         ? c.textSecondary
         : iconColor ?? (isDark ? c.textPrimary : Colors.black);
+    // 화면 읽기에는 이름을 tooltip이 아니라 label로 알린다. iOS는 label·값·힌트·
+    // 액션이 모두 없는 노드를 내놓지 않아서, tooltip만 있으면 누를 수 없는 버튼이
+    // 사라진다. 둘 다 알리면 이름이 두 번 읽히므로 tooltip은 semantics에서 뺀다.
+    // IconButton의 tooltip 인자로는 뺄 수 없어 Tooltip을 직접 두고, 버튼과 한
+    // 노드가 되게 묶는다.
+    final button = MergeSemantics(
+      child: Tooltip(
+        message: tooltip,
+        excludeFromSemantics: true,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: size, height: size),
+          onPressed: !enabled
+              ? null
+              : () {
+                  HapticFeedback.lightImpact();
+                  onPressed!();
+                },
+          icon: iconWidget != null
+              ? Semantics(
+                  label: tooltip,
+                  child: IconTheme(
+                    data: IconThemeData(
+                      size: iconSize ?? OloidIconSize.row + 2,
+                      color: color,
+                    ),
+                    child: iconWidget!,
+                  ),
+                )
+              : FaIcon(
+                  icon,
+                  size: iconSize ?? OloidIconSize.row + 2,
+                  color: color,
+                  semanticLabel: tooltip,
+                ),
+        ),
+      ),
+    );
+    final style = context
+        .dependOnInheritedWidgetOfExactType<OloidSheetHeaderStyle>();
+    if (style != null &&
+        context.findAncestorWidgetOfExactType<OloidSheetTopBar>() != null) {
+      return style.background(button, backgroundColor);
+    }
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: c.backgroundSecondary,
+        color: backgroundColor ?? c.backgroundSecondary,
         shape: BoxShape.circle,
       ),
-      // 화면 읽기에는 이름을 tooltip이 아니라 label로 알린다. iOS는 label·값·힌트·
-      // 액션이 모두 없는 노드를 내놓지 않아서, tooltip만 있으면 누를 수 없는 버튼이
-      // 사라진다. 둘 다 알리면 이름이 두 번 읽히므로 tooltip은 semantics에서 뺀다.
-      // IconButton의 tooltip 인자로는 뺄 수 없어 Tooltip을 직접 두고, 버튼과 한
-      // 노드가 되게 묶는다.
-      child: MergeSemantics(
-        child: Tooltip(
-          message: tooltip,
-          excludeFromSemantics: true,
-          child: IconButton(
-            padding: EdgeInsets.zero,
-            constraints:
-                const BoxConstraints.tightFor(width: size, height: size),
-            onPressed: !enabled
-                ? null
-                : () {
-                    HapticFeedback.lightImpact();
-                    onPressed!();
-                  },
-            icon: Icon(
-              icon,
-              size: OloidIconSize.row + 2,
-              color: color,
-              semanticLabel: tooltip,
-            ),
-          ),
-        ),
-      ),
+      child: button,
     );
   }
 }
@@ -124,42 +173,47 @@ class OloidSheetTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = OloidColors.of(context);
     final title = this.title;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: SizedBox(
-        height: OloidSheetButton.size,
-        child: NavigationToolbar(
-          centerMiddle: true,
-          middleSpacing: OloidSpacing.s2,
-          leading: showCloseButton
-              ? OloidSheetButton(
-                  icon: Icons.close_rounded,
-                  tooltip: closeTooltip,
-                  onPressed: onClose ?? () => Navigator.of(context).maybePop(),
-                )
-              : null,
-          middle: title == null
-              ? null
-              : Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: OloidTypography.headline.copyWith(
-                    color: c.textPrimary,
-                  ),
-                ),
-          trailing: actions.isEmpty
-              ? null
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < actions.length; i++) ...[
-                      if (i > 0) const SizedBox(width: OloidSpacing.s2),
-                      actions[i],
-                    ],
-                  ],
-                ),
+    return OloidSheetDragRegion(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: SizedBox(
+          height: OloidSheetButton.size,
+          child: BackdropGroup(
+            child: NavigationToolbar(
+              centerMiddle: true,
+              middleSpacing: OloidSpacing.s2,
+              leading: showCloseButton
+                  ? OloidSheetButton(
+                      icon: FontAwesomeIcons.xmark,
+                      tooltip: closeTooltip,
+                      onPressed:
+                          onClose ?? () => Navigator.of(context).maybePop(),
+                    )
+                  : null,
+              middle: title == null
+                  ? null
+                  : Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: OloidTypography.headline.copyWith(
+                        color: c.textPrimary,
+                      ),
+                    ),
+              trailing: actions.isEmpty
+                  ? null
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < actions.length; i++) ...[
+                          if (i > 0) const SizedBox(width: OloidSpacing.s2),
+                          actions[i],
+                        ],
+                      ],
+                    ),
+            ),
+          ),
         ),
       ),
     );
@@ -173,9 +227,11 @@ class OloidSheetTopBar extends StatelessWidget {
 /// [showTopBar]를 false로 둔다.
 ///
 /// [heightFactor]를 주면 화면 높이의 그 비율로 고정한다(입력 sheet는 0.7,
-/// 큰 상세 sheet는 0.9). 키보드가 올라오면 그만큼 위로 밀린다. 기본적으로
-/// 아래로 당길 때 원형 진행 표시를 보여주며, 바깥 영역 탭 닫기와 당겨 닫기는
-/// 각각 [isDismissible], [enableDrag]로 제어한다.
+/// 큰 상세 sheet는 0.9). [maxHeightFactor]는 내용만큼 자라다 화면 높이의 그
+/// 비율에서 멈추게 한다. 키보드가 올라오면 그만큼 위로 밀린다. 기본적으로
+/// 아래로 당겨 닫을 수 있으며, 바깥 영역 탭 닫기와 드래그 닫기는 각각
+/// [isDismissible], [enableDrag]로 제어한다. 본문을 맨 위까지 스크롤한 뒤
+/// 더 당겨도 같은 동작으로 닫힌다.
 Future<T?> showOloidBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -184,18 +240,15 @@ Future<T?> showOloidBottomSheet<T>(
   bool showTopBar = true,
   String closeTooltip = '닫기',
   double? heightFactor,
+  double? maxHeightFactor,
   bool showDragHandle = true,
   bool isDismissible = true,
   bool enableDrag = true,
 }) {
-  return showModalBottomSheet<T>(
+  return showOloidSheetRoute<T>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     isDismissible: isDismissible,
-    // 진행 표시 없이 닫히는 기본 route drag 대신 시트 본문에서 처리한다.
-    enableDrag: false,
-    showDragHandle: false,
     builder: (context) {
       final c = OloidColors.of(context);
       final media = MediaQuery.of(context);
@@ -214,17 +267,18 @@ Future<T?> showOloidBottomSheet<T>(
       );
       if (heightFactor != null) {
         body = SizedBox(height: media.size.height * heightFactor, child: body);
-      }
-      if (enableDrag) {
-        body = OloidPullDownDismissSheetBody(
-          onDismiss: () async {
-            await Navigator.of(context).maybePop();
-          },
+      } else if (maxHeightFactor != null) {
+        body = ConstrainedBox(
+          constraints: BoxConstraints(
+            // 아래 안전 영역까지 합쳐 화면의 그 비율을 넘지 않게 한다.
+            maxHeight:
+                media.size.height * maxHeightFactor - media.padding.bottom,
+          ),
           child: body,
         );
       }
-      return Padding(
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      return OloidPullDownDismissSheetBody(
+        enabled: enableDrag,
         child: Container(
           decoration: BoxDecoration(
             color: c.background,
@@ -233,7 +287,11 @@ Future<T?> showOloidBottomSheet<T>(
             ),
             border: Border.all(color: c.backgroundSecondary, width: 0.5),
           ),
-          child: SafeArea(top: false, child: body),
+          // 키보드의 둥근 모서리 뒤까지 시트 배경을 이어 그린다.
+          child: Padding(
+            padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+            child: SafeArea(top: false, child: body),
+          ),
         ),
       );
     },
@@ -242,25 +300,33 @@ Future<T?> showOloidBottomSheet<T>(
 
 /// 떠 있는 카드형(dialog형) sheet의 외곽. 확인·정보 sheet가 이 위에 올라간다.
 class OloidDialogSheet extends StatelessWidget {
-  const OloidDialogSheet({super.key, required this.child});
+  const OloidDialogSheet({
+    super.key,
+    required this.child,
+    this.enableDrag = true,
+  });
 
   final Widget child;
+  final bool enableDrag;
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
-        child: Container(
-          decoration: BoxDecoration(
-            color: OloidColors.of(context).background,
-            borderRadius: BorderRadius.circular(OloidRadius.dialog),
-            boxShadow: OloidShadows.dialog,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [const OloidDragHandle(), child],
+    return OloidPullDownDismissSheetBody(
+      enabled: enableDrag,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 24),
+          child: Container(
+            decoration: BoxDecoration(
+              color: OloidColors.of(context).background,
+              borderRadius: BorderRadius.circular(OloidRadius.dialog),
+              boxShadow: OloidShadows.dialog,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [const OloidDragHandle(), child],
+            ),
           ),
         ),
       ),
@@ -281,6 +347,7 @@ class OloidConfirmSheet extends StatelessWidget {
     this.cancelText = '취소',
     this.destructive = false,
     this.confirmColor,
+    this.enableDrag = true,
   });
 
   final String title;
@@ -292,6 +359,7 @@ class OloidConfirmSheet extends StatelessWidget {
   final String cancelText;
   final bool destructive;
   final Color? confirmColor;
+  final bool enableDrag;
 
   static Future<bool?> show(
     BuildContext context, {
@@ -309,39 +377,27 @@ class OloidConfirmSheet extends StatelessWidget {
     /// false면 아래로 당겨 닫을 수 없다.
     bool enableDrag = true,
   }) {
-    return showModalBottomSheet<bool>(
+    return showOloidSheetRoute<bool>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       isDismissible: isDismissible,
-      enableDrag: false,
-      showDragHandle: false,
-      builder: (sheetContext) {
-        Widget sheet = OloidConfirmSheet(
-          title: title,
-          content: content,
-          bullets: bullets,
-          confirmText: confirmText,
-          cancelText: cancelText,
-          destructive: destructive,
-          confirmColor: confirmColor,
-        );
-        if (enableDrag) {
-          sheet = OloidPullDownDismissSheetBody(
-            onDismiss: () async {
-              await Navigator.of(sheetContext).maybePop();
-            },
-            child: sheet,
-          );
-        }
-        return sheet;
-      },
+      builder: (_) => OloidConfirmSheet(
+        enableDrag: enableDrag,
+        title: title,
+        content: content,
+        bullets: bullets,
+        confirmText: confirmText,
+        cancelText: cancelText,
+        destructive: destructive,
+        confirmColor: confirmColor,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return OloidDialogSheet(
+      enableDrag: enableDrag,
       child: _SheetBody(
         title: title,
         content: content,
@@ -381,12 +437,14 @@ class OloidInfoSheet extends StatelessWidget {
     this.content,
     this.bullets,
     this.buttonText = '확인',
+    this.enableDrag = true,
   }) : assert(content != null || bullets != null);
 
   final String title;
   final String? content;
   final List<String>? bullets;
   final String buttonText;
+  final bool enableDrag;
 
   static Future<void> show(
     BuildContext context, {
@@ -401,36 +459,24 @@ class OloidInfoSheet extends StatelessWidget {
     /// false면 아래로 당겨 닫을 수 없다.
     bool enableDrag = true,
   }) {
-    return showModalBottomSheet<void>(
+    return showOloidSheetRoute<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       isDismissible: isDismissible,
-      enableDrag: false,
-      showDragHandle: false,
-      builder: (sheetContext) {
-        Widget sheet = OloidInfoSheet(
-          title: title,
-          content: content,
-          bullets: bullets,
-          buttonText: buttonText,
-        );
-        if (enableDrag) {
-          sheet = OloidPullDownDismissSheetBody(
-            onDismiss: () async {
-              await Navigator.of(sheetContext).maybePop();
-            },
-            child: sheet,
-          );
-        }
-        return sheet;
-      },
+      builder: (_) => OloidInfoSheet(
+        enableDrag: enableDrag,
+        title: title,
+        content: content,
+        bullets: bullets,
+        buttonText: buttonText,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return OloidDialogSheet(
+      enableDrag: enableDrag,
       child: _SheetBody(
         title: title,
         content: content,

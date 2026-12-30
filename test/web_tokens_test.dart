@@ -13,10 +13,8 @@ import 'package:oloid/oloid.dart';
 /// 새 토큰을 추가했다면 아래 목록에 이름만 더한다.
 const _outputPath = 'css/oloid-tokens.css';
 
-String _kebab(String camel) => camel.replaceAllMapped(
-      RegExp('[A-Z]'),
-      (m) => '-${m[0]!.toLowerCase()}',
-    );
+String _kebab(String camel) =>
+    camel.replaceAllMapped(RegExp('[A-Z]'), (m) => '-${m[0]!.toLowerCase()}');
 
 String _px(double v) => v == v.roundToDouble() ? '${v.toInt()}px' : '${v}px';
 
@@ -36,29 +34,29 @@ String _color(Color c) {
 }
 
 Map<String, Color> _colors(OloidColors c) => {
-      // primary는 브랜드 색이라 테마와 무관하게 :root 한 곳에서만 정한다.
-      'background': c.background,
-      'backgroundSecondary': c.backgroundSecondary,
-      'surface': c.surface,
-      'textPrimary': c.textPrimary,
-      'textSecondary': c.textSecondary,
-      'border': c.border,
-      'shadow': c.shadow,
-      'divider': c.divider,
-      'person': c.person,
-      'location': c.location,
-      'date': c.date,
-      'favorite': c.favorite,
-      'danger': c.danger,
-      'todo': c.todo,
-      'positive': c.positive,
-      'warning': c.warning,
-      'aiGradientStart': c.aiGradientStart,
-      'aiGradientMid': c.aiGradientMid,
-      'aiGradientEnd': c.aiGradientEnd,
-      'aiBorder': c.aiBorder,
-      'aiInset': c.aiInset,
-    };
+  // primary는 브랜드 색이라 테마와 무관하게 :root 한 곳에서만 정한다.
+  'background': c.background,
+  'backgroundSecondary': c.backgroundSecondary,
+  'surface': c.surface,
+  'textPrimary': c.textPrimary,
+  'textSecondary': c.textSecondary,
+  'border': c.border,
+  'shadow': c.shadow,
+  'divider': c.divider,
+  'person': c.person,
+  'location': c.location,
+  'date': c.date,
+  'favorite': c.favorite,
+  'danger': c.danger,
+  'todo': c.todo,
+  'positive': c.positive,
+  'warning': c.warning,
+  'aiGradientStart': c.aiGradientStart,
+  'aiGradientMid': c.aiGradientMid,
+  'aiGradientEnd': c.aiGradientEnd,
+  'aiBorder': c.aiBorder,
+  'aiInset': c.aiInset,
+};
 
 const _radius = {
   'xs': OloidRadius.xs,
@@ -100,7 +98,7 @@ const _motion = {
   'toast': OloidMotion.toast,
 };
 
-const _type = {
+final _type = {
   'largeTitle': OloidTypography.largeTitle,
   'title': OloidTypography.title,
   'subTitle': OloidTypography.subTitle,
@@ -119,7 +117,8 @@ String generateTokensCss() {
     ..writeln('/* 자동 생성 파일: 직접 고치지 않는다.')
     ..writeln(' * 원본은 lib/src/tokens/*.dart이고, test/web_tokens_test.dart가 만든다.')
     ..writeln(
-        ' * 갱신: flutter test --update-goldens test/web_tokens_test.dart */')
+      ' * 갱신: flutter test --update-goldens test/web_tokens_test.dart */',
+    )
     ..writeln();
 
   // Pretendard는 저장소의 fonts/를 그대로 쓴다(css/와 fonts/가 형제 폴더).
@@ -133,7 +132,8 @@ String generateTokensCss() {
       ..writeln('@font-face {')
       ..writeln('  font-family: "Pretendard";')
       ..writeln(
-          '  src: url("../fonts/Pretendard-$name.otf") format("opentype");')
+        '  src: url("../fonts/Pretendard-$name.otf") format("opentype");',
+      )
       ..writeln('  font-weight: $weight;')
       ..writeln('  font-style: normal;')
       ..writeln('  font-display: swap;')
@@ -145,7 +145,8 @@ String generateTokensCss() {
     ..writeln(':root {')
     ..writeln('  --oloid-primary: ${_color(OloidColors.defaultPrimary)};')
     ..writeln(
-        '  --oloid-font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;');
+      '  --oloid-font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;',
+    );
   for (final e in _radius.entries) {
     b.writeln('  --oloid-radius-${_kebab(e.key)}: ${_px(e.value)};');
   }
@@ -157,7 +158,8 @@ String generateTokensCss() {
   }
   for (final e in _motion.entries) {
     b.writeln(
-        '  --oloid-motion-${_kebab(e.key)}: ${e.value.inMilliseconds}ms;');
+      '  --oloid-motion-${_kebab(e.key)}: ${e.value.inMilliseconds}ms;',
+    );
   }
   b.writeln('  --oloid-motion-enter: cubic-bezier(0.215, 0.61, 0.355, 1);');
   for (final e in _type.entries) {
@@ -167,14 +169,19 @@ String generateTokensCss() {
       ..writeln('  --oloid-text-$n-size: ${_px(s.fontSize!)};')
       ..writeln('  --oloid-text-$n-weight: ${s.fontWeight!.value};')
       ..writeln(
-          '  --oloid-text-$n-line-height: ${s.height == null ? 'normal' : _num(s.height!)};');
+        '  --oloid-text-$n-line-height: ${s.height == null ? 'normal' : _num(s.height!)};',
+      );
   }
   b
     ..writeln('}')
     ..writeln();
 
-  void theme(String selector, OloidColors c, String scheme,
-      {String indent = ''}) {
+  void theme(
+    String selector,
+    OloidColors c,
+    String scheme, {
+    String indent = '',
+  }) {
     b.writeln('$indent$selector {');
     b.writeln('$indent  color-scheme: $scheme;');
     for (final e in _colors(c).entries) {
@@ -188,8 +195,12 @@ String generateTokensCss() {
   theme(':root, [data-oloid-theme="light"]', OloidColors.light(), 'light');
   b.writeln();
   b.writeln('@media (prefers-color-scheme: dark) {');
-  theme(':root:not([data-oloid-theme="light"])', OloidColors.dark(), 'dark',
-      indent: '  ');
+  theme(
+    ':root:not([data-oloid-theme="light"])',
+    OloidColors.dark(),
+    'dark',
+    indent: '  ',
+  );
   b
     ..writeln('}')
     ..writeln();
@@ -221,7 +232,8 @@ void main() {
     expect(
       file.existsSync() ? file.readAsStringSync() : '',
       generated,
-      reason: '토큰이 바뀌었다. '
+      reason:
+          '토큰이 바뀌었다. '
           'flutter test --update-goldens test/web_tokens_test.dart 로 갱신한다.',
     );
   });

@@ -1,4 +1,24 @@
-## Unreleased
+## 0.8.0
+
+**바꿔야 하는 것**
+
+* 아이콘 인자가 `IconData`에서 Font Awesome의 `FaIconData`로 바뀌었다. `FontAwesomeIcons.x`를 그대로 넘긴다.
+* `OloidTypography`의 스타일이 `const`가 아니라 getter다. 앱이 `OloidTypography.fontFamily`를 바꿔 글씨체를 고를 수 있다. 이 스타일을 쓰는 자리의 `const`를 지운다.
+* Dart 3.9 이상이 필요하고, iOS 네이티브 코드가 있는 플러그인이 됐다.
+
+**당겨 닫기**
+
+* 본문 당겨 닫기를 memoaid 방식으로 맞췄다. 스크롤이 없는 짧은 본문도 손가락을 따라 내려온다.
+* 손잡이와 상단 바를 끌면 시트가 따라 내려오고 배경이 밝아진다. 책탑에서 쓰던 동작이다.
+* 시스템이 터치를 취소하면 닫지 않는다.
+
+**추가**
+
+* 네이티브 리퀴드 글래스: `OloidGlass`, `OloidGlassButton`, `OloidGlassBackButton`, `OloidGlassSegmentedControl`, `OloidGlassTabBar`, `OloidGlassSurface`. 마이델로지와 having moments에서 쓰던 구현을 합쳤다.
+* `OloidPill`, `OloidColors.secondary`/`onPrimary`/`onSecondary`, AI 별 색 `aiIconStart`/`aiIconEnd`, `OloidAiBubble(gradient:)`, `OloidProfileCard(borderRadius:)`.
+* `example/`에 iOS 앱을 추가했다.
+
+**화면 읽기**
 
 * 당겨 닫기 제스처를 화면 읽기(VoiceOver·TalkBack) 정보에서 뺐다. 전에는 스크롤이 없는 sheet 본문이 스크롤 액션이 붙은 한 항목으로 합쳐졌다. `showOloidBottomSheet`에 글과 입력창을 넣으면 제목·안내문이 입력창 이름으로 이어 읽혔고, `OloidConfirmSheet`의 제목과 본문도 한 덩어리로 읽혔다. 이제 항목마다 따로 읽힌다. 닫기는 닫기 버튼이나 바깥 영역으로 한다.
 * `OloidSheetButton`이 `tooltip`을 화면 읽기용 버튼 이름으로 알린다. 전에는 이름이 tooltip으로만 전달돼, `onPressed`가 null인 버튼(예: 아직 저장할 수 없는 저장 버튼)이 iOS VoiceOver에서 아예 잡히지 않았다. 이제 누를 수 없는 버튼으로 읽힌다. 길게 눌러 보는 tooltip과 `find.byTooltip`은 그대로다.

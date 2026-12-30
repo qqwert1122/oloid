@@ -80,8 +80,8 @@ abstract final class OloidMotion {
 /// shadow는 플로팅 바, 모달, 작게 떠 있는 도구에만 쓴다.
 abstract final class OloidShadows {
   static List<BoxShadow> floating(OloidColors colors, {double blur = 12}) => [
-        BoxShadow(color: colors.shadow, blurRadius: blur),
-      ];
+    BoxShadow(color: colors.shadow, blurRadius: blur),
+  ];
 
   static const List<BoxShadow> dialog = [
     BoxShadow(color: Color(0x4D000000), blurRadius: 20, offset: Offset(0, -5)),

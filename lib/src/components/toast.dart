@@ -1,3 +1,5 @@
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,7 +12,7 @@ enum OloidToastTone { success, error, warning, info }
 
 /// 짧은 상태 메시지. 화면별 SnackBar 대신 쓴다.
 ///
-/// 상단 중앙 floating pill, 좌우 20px margin, radius 26, 2초 뒤 자동으로
+/// 상단 중앙 floating pill, 좌우 20px margin, radius 26, 15pt 굵은 글자, 2초 뒤 자동으로
 /// 닫힌다. memoaid는 toastification으로 같은 모양을 그리지만, 이 패키지는
 /// 외부 의존과 앱 쪽 wrapper 없이 Overlay로 직접 그린다.
 abstract final class OloidToast {
@@ -34,6 +36,8 @@ abstract final class OloidToast {
     String message, {
     OloidToastTone tone = OloidToastTone.info,
     Duration duration = OloidMotion.toast,
+    String? actionLabel,
+    VoidCallback? onAction,
   }) {
     if (!context.mounted) return;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
@@ -42,17 +46,19 @@ abstract final class OloidToast {
     final c = OloidColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (background, icon) = switch (tone) {
-      OloidToastTone.success => (c.primary, Icons.check_rounded),
-      OloidToastTone.error => (const Color(0xFFE5484D), Icons.close_rounded),
-      OloidToastTone.warning => (c.warning, Icons.schedule_rounded),
+      OloidToastTone.success => (c.primary, FontAwesomeIcons.check),
+      OloidToastTone.error => (const Color(0xFFE5484D), FontAwesomeIcons.xmark),
+      OloidToastTone.warning => (c.warning, FontAwesomeIcons.clock),
       OloidToastTone.info => (
-          isDark ? const Color(0xFFF1F1F1) : const Color(0xFF333333),
-          Icons.info_rounded,
-        ),
+        isDark ? const Color(0xFFF1F1F1) : const Color(0xFF333333),
+        FontAwesomeIcons.circleInfo,
+      ),
     };
-    final foreground = tone == OloidToastTone.info && isDark
-        ? const Color(0xFF252525)
-        : Colors.white;
+    final foreground = switch (tone) {
+      OloidToastTone.success => c.onPrimary,
+      OloidToastTone.info when isDark => const Color(0xFF252525),
+      _ => Colors.white,
+    };
 
     dismiss();
     final entry = OverlayEntry(
@@ -61,6 +67,13 @@ abstract final class OloidToast {
         icon: icon,
         background: background,
         foreground: foreground,
+        actionLabel: actionLabel,
+        onAction: onAction == null
+            ? null
+            : () {
+                dismiss();
+                onAction();
+              },
       ),
     );
     _current = entry;
@@ -83,12 +96,16 @@ class _ToastView extends StatelessWidget {
     required this.icon,
     required this.background,
     required this.foreground,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String message;
-  final IconData icon;
+  final FaIconData icon;
   final Color background;
   final Color foreground;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +113,9 @@ class _ToastView extends StatelessWidget {
       left: 20,
       right: 20,
       top: MediaQuery.paddingOf(context).top + 8,
+      // 누를 버튼이 없으면 뒤 화면의 터치를 막지 않는다.
       child: IgnorePointer(
+        ignoring: onAction == null,
         child: TweenAnimationBuilder<double>(
           tween: Tween(begin: 0, end: 1),
           duration: OloidMotion.fast,
@@ -116,27 +135,45 @@ class _ToastView extends StatelessWidget {
                 borderRadius: BorderRadius.circular(26),
                 elevation: 2,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+                  padding: onAction == null
+                      ? const EdgeInsets.symmetric(horizontal: 20, vertical: 14)
+                      : const EdgeInsets.fromLTRB(20, 4, 10, 4),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(icon, color: foreground, size: 16),
-                      const SizedBox(width: 8),
+                      FaIcon(icon, color: foreground, size: 18),
+                      const SizedBox(width: 10),
                       Flexible(
                         child: Text(
                           message,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: OloidTypography.caption.copyWith(
+                          style: OloidTypography.bodyStrong.copyWith(
                             color: foreground,
-                            fontWeight: FontWeight.w600,
                             height: 1.25,
                           ),
                         ),
                       ),
+                      if (onAction != null && actionLabel != null) ...[
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: onAction,
+                          style: TextButton.styleFrom(
+                            foregroundColor: foreground,
+                            minimumSize: const Size(44, 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            actionLabel!,
+                            style: OloidTypography.bodyStrong.copyWith(
+                              color: foreground,
+                              decoration: TextDecoration.underline,
+                              decorationColor: foreground,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

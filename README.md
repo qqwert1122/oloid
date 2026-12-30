@@ -27,7 +27,7 @@ dependencies:
   oloid:
     git:
       url: https://github.com/qqwert1122/oloid.git
-      ref: v0.7.1   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
+      ref: v0.8.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
 ```
 
 Xcode Cloud와 GitHub Actions는 앱 저장소만 clone하므로 `path:` 의존성으로는 CI 빌드가 깨진다. CI에서 받을 수 있게 반드시 git 의존성으로 둔다.
@@ -307,7 +307,12 @@ OloidAiAnswerCard(
 
 ### 바텀시트 당겨 닫기
 
-Oloid 작성·편집 sheet와 확인·안내 sheet는 기본으로 당겨 닫기를 제공한다. 당기는 동안 아래쪽 중앙의 원형 표시가 진행률에 맞춰 차고, 임계값에 닿으면 햅틱이 울린다. 놓으면 닫히며, 임계값에 못 미치면 표시가 사라지고 sheet가 열린 채로 남는다. 본문이 스크롤되면 MemoAid처럼 최상단을 넘어간 스크롤 거리로 진행률을 계산한다. 손을 위로 되돌리면 진행률도 줄며, 놓은 뒤 바운스로 복귀하는 동안은 진행률을 갱신하지 않는다. Oloid는 본문을 별도로 이동시키지 않으며 자식 스크롤의 바운스 동작을 따른다. 스크롤이 없는 본문에서는 수직 드래그로 진행률을 계산한다. `enableDrag: false`로 이 동작을 끄고, 바깥 영역 탭 닫기는 `isDismissible: false`로 따로 끌 수 있다.
+Oloid 시트는 모두 기본으로 당겨 닫기를 제공한다. 시작한 곳에 따라 두 가지로 움직인다.
+
+- **본문을 당기면** memoaid처럼 시트는 그대로 있고 본문이 손가락을 따라 내려온다. 아래쪽 중앙의 원형 표시가 진행률만큼 차고, 임계값(120px)에 닿으면 중간 세기 햅틱이 울린다. 넘겨서 놓으면 닫히고, 손을 되돌리면 진행률도 줄어 닫히지 않는다.
+- **손잡이나 상단 바를 끌면** 시트가 손가락을 따라 내려오고 뒤 배경이 함께 밝아진다. 진행 표시는 없다. 충분히 내리거나 빠르게 튕기면 닫힌다.
+
+시스템이 터치를 취소하면(전화, 알림 센터 등) 임계값을 넘었더라도 닫지 않는다. `enableDrag: false`로 이 동작을 끄고, 바깥 영역 탭 닫기는 `isDismissible: false`로 따로 끌 수 있다.
 
 ```dart
 showOloidBottomSheet<void>(
@@ -329,6 +334,29 @@ OloidPullDownDismissSheetBody(
   ),
 )
 ```
+
+### 네이티브 리퀴드 글래스 (iOS 26 이상)
+
+| 컴포넌트 | 언제 쓰나 |
+| --- | --- |
+| `OloidGlassButton(sfSymbol:, icon:, semanticLabel:, onPressed:)`, `OloidGlassBackButton()` | 헤더의 원형 버튼. `prominent: true`면 브랜드 색, `title`을 주면 캡슐 버튼 |
+| `OloidGlassSegmentedControl(segments:, selectedIndex:, onChanged:)` | 두세 가지 보기 전환 |
+| `OloidGlassTabBar(items:, selectedIndex:, onTabSelected:, onAddPressed:)` | 떠 있는 하단 탭 바. `onAddPressed`를 주면 원형 추가 버튼이 붙는다. `Scaffold(extendBody: true)`와 함께 쓴다 |
+| `OloidGlassSurface(radius:, onPressed:, child:)` | 임의의 Flutter 콘텐츠 아래에 까는 유리 면 |
+
+앱에서 두 곳을 연결해야 한다.
+
+```dart
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await OloidGlass.ensureInitialized();
+  runApp(const MyApp());
+}
+
+MaterialApp(navigatorObservers: [OloidGlass.observer]);
+```
+
+`ensureInitialized`를 부르지 않았거나 iOS 25 이하·다른 플랫폼이면 비치지 않는 Flutter 면으로 그린다. `observer`는 시트나 대화상자가 화면을 덮는 동안 뒤 화면의 유리를 Flutter 그림으로 바꿔, 네이티브 뷰가 하얗게 뜨는 문제를 막는다. 흐림으로 유리를 흉내 내지 않는다.
 
 ### 사진 확대와 닫기
 

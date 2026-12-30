@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:oloid/oloid.dart';
 
@@ -71,16 +72,15 @@ void main() {
     Widget opener(
       void Function(BuildContext context) open, {
       ThemeData? theme,
-    }) =>
-        _app(
-          Builder(
-            builder: (context) => TextButton(
-              onPressed: () => open(context),
-              child: const Text('open'),
-            ),
-          ),
-          theme: theme,
-        );
+    }) => _app(
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => open(context),
+          child: const Text('open'),
+        ),
+      ),
+      theme: theme,
+    );
 
     testWidgets('상단 바가 기본: 닫기, 가운데 제목, 오른쪽 액션', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -94,12 +94,12 @@ void main() {
             title: '태그 이름 수정',
             actions: [
               OloidSheetButton(
-                icon: Icons.check_rounded,
+                icon: FontAwesomeIcons.check,
                 tooltip: '저장',
                 onPressed: () => saved = true,
               ),
               OloidSheetButton(
-                icon: Icons.more_horiz_rounded,
+                icon: FontAwesomeIcons.ellipsis,
                 tooltip: '더보기',
                 onPressed: () {},
               ),
@@ -153,7 +153,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             OloidSheetButton(
-              icon: Icons.close_rounded,
+              icon: FontAwesomeIcons.xmark,
               tooltip: '닫기',
               onPressed: () {},
             ),
@@ -162,7 +162,9 @@ void main() {
         );
         // MaterialApp은 테마를 바꿀 때 애니메이션하므로 끝날 때까지 기다린다.
         await tester.pumpAndSettle();
-        final icon = tester.widget<Icon>(find.byIcon(Icons.close_rounded));
+        final icon = tester.widget<Icon>(
+          find.byIcon(FontAwesomeIcons.xmark.data),
+        );
         expect(icon.color, expected);
       }
     });
@@ -175,11 +177,7 @@ void main() {
             showTopBar: false,
             builder: (_) => const Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('기록 수정'),
-                Text('한 줄로 적어요'),
-                TextField(),
-              ],
+              children: [Text('기록 수정'), Text('한 줄로 적어요'), TextField()],
             ),
           ),
         ),
@@ -195,17 +193,15 @@ void main() {
       // 제목과 안내문이 입력창 이름으로 읽힌다.
       expect({title.id, caption.id, field.id}, hasLength(3));
       expect(title, isSemantics(label: '기록 수정', isTextField: false));
-      expect(
-        caption,
-        isSemantics(label: '한 줄로 적어요', isTextField: false),
-      );
+      expect(caption, isSemantics(label: '한 줄로 적어요', isTextField: false));
       expect(field, isSemantics(isTextField: true));
       expect(field.label, isNot(contains('기록 수정')));
       expect(field.label, isNot(contains('한 줄로 적어요')));
     });
 
-    testWidgets('원형 버튼은 화면 읽기에 tooltip을 이름으로 알리고, 누를 수 없어도 읽힌다',
-        (tester) async {
+    testWidgets('원형 버튼은 화면 읽기에 tooltip을 이름으로 알리고, 누를 수 없어도 읽힌다', (
+      tester,
+    ) async {
       var saved = 0;
       await tester.pumpWidget(
         _app(
@@ -213,12 +209,12 @@ void main() {
             body: Row(
               children: [
                 OloidSheetButton(
-                  icon: Icons.check_rounded,
+                  icon: FontAwesomeIcons.check,
                   tooltip: '저장',
                   onPressed: () => saved++,
                 ),
                 const OloidSheetButton(
-                  icon: Icons.more_horiz_rounded,
+                  icon: FontAwesomeIcons.ellipsis,
                   tooltip: '더보기',
                   onPressed: null,
                 ),
@@ -315,7 +311,7 @@ void main() {
           OloidButton(
             label: '저장',
             variant: OloidButtonVariant.tonal,
-            icon: const Icon(Icons.add_rounded),
+            icon: const FaIcon(FontAwesomeIcons.plus),
             onPressed: () {},
           ),
         ),
@@ -323,7 +319,7 @@ void main() {
 
       final text = tester.widget<Text>(find.text('저장'));
       expect(text.style!.color, Colors.indigoAccent);
-      expect(find.byIcon(Icons.add_rounded), findsOneWidget);
+      expect(find.byIcon(FontAwesomeIcons.plus.data), findsOneWidget);
     });
 
     testWidgets('secondary는 비활성 버튼과 글자색이 다르다', (tester) async {
