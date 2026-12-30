@@ -27,7 +27,7 @@ dependencies:
   oloid:
     git:
       url: https://github.com/qqwert1122/oloid.git
-      ref: v0.8.2   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
+      ref: v0.9.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
 ```
 
 Xcode Cloud와 GitHub Actions는 앱 저장소만 clone하므로 `path:` 의존성으로는 CI 빌드가 깨진다. CI에서 받을 수 있게 반드시 git 의존성으로 둔다.
@@ -129,6 +129,9 @@ Container(
 | `OloidAiCard(child:)`, `OloidAiDecoration.card/inset(context)` | AI 보조 surface 전용 |
 | `OloidAiAnswerCard(child:, iconSize:, animated:)` | memoaid 검색 답변처럼 AI 별 헤더와 본문을 담는 카드 |
 | `OloidAiBubble(label:, onTap:)` | memoaid 검색 제안어처럼 우측에 쌓아 보여주는 둥근 질문 말풍선 |
+| `OloidGradientBackground(gradient:, shape:, child:)`, `OloidGradient` | 인스타그램·선셋·캔디·오션·오로라 메쉬 그라데이션 배경. 화면 배경으로 쓸 때는 투명한 `Scaffold`를 `child`로 넣는다. `BoxShape.circle`은 고르는 화면의 견본 |
+| `OloidUnderlineTabBar(labels:, controller:)` | 화면 안의 내용을 나누는 밑줄 탭 |
+| `OloidAppleLoginButton`, `OloidGoogleLoginButton`, `OloidGoogleLogo` | 로그인 버튼. 로그인 창을 여는 동안 `isLoading: true` |
 | `showOloidMoreSheet(context, builder:)` | 회색 액션·스위치·메타데이터를 담는 더 보기 시트 |
 | `OloidMoreAction(title:, icon:, trailing:, onTap:)`, `OloidMoreSwitch(title:, value:, onChanged:)` | 회색 배경의 액션·스위치 행. 화면 읽기에서 각각 버튼·스위치로 읽힌다 |
 | `OloidMorePanel(child:)`, `OloidMetadataCard(items:, footer:)` | 보조 정보 패널·아이콘/라벨/값 메타데이터 |
@@ -342,6 +345,8 @@ OloidPullDownDismissSheetBody(
 | `OloidGlassButton(sfSymbol:, icon:, semanticLabel:, onPressed:)`, `OloidGlassBackButton()` | 헤더의 원형 버튼. `prominent: true`면 브랜드 색, `title`을 주면 캡슐 버튼 |
 | `OloidGlassSegmentedControl(segments:, selectedIndex:, onChanged:)` | 두세 가지 보기 전환 |
 | `OloidGlassTabBar(items:, selectedIndex:, onTabSelected:, onAddPressed:)` | 떠 있는 하단 탭 바. `onAddPressed`를 주면 원형 추가 버튼이 붙는다. `Scaffold(extendBody: true)`와 함께 쓴다 |
+| `OloidGlassPillTabBar(items:, selectedIndex:, onTabSelected:, visible:)` | memoaid의 하단 바. 배경 없이 선택한 탭 뒤에만 알약이 있다. 스크롤할 때 `visible`을 꺼서 숨긴다. 본문 위에 `OloidBottomFade`를 깔고, 떠 있는 입력창은 `OloidAboveBottomBar`로 감싼다 |
+| `OloidGlassInput(controller:, leading:, trailing:, maxLines:)`, `OloidInputAction` | 떠 있는 입력창. 두 줄이 되면 입력칸이 넓어지고 버튼이 아래로 내려간다 |
 | `OloidGlassSurface(radius:, onPressed:, child:)` | 임의의 Flutter 콘텐츠 아래에 까는 유리 면 |
 
 앱에서 두 곳을 연결해야 한다.

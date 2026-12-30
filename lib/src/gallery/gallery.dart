@@ -7,6 +7,7 @@ import '../components/button.dart';
 import '../components/calendar_picker.dart';
 import '../components/dropdown_menu.dart';
 import '../components/floating.dart';
+import '../components/login_button.dart';
 import '../components/more_sheet.dart';
 import '../components/photo_viewer.dart';
 import '../components/profile_card.dart';
@@ -20,6 +21,7 @@ import '../glass/glass_surface.dart';
 import '../tokens/colors.dart';
 import '../tokens/tokens.dart';
 import '../tokens/typography.dart';
+import 'floating_demo.dart';
 
 /// 토큰과 컴포넌트를 한 화면에서 보는 카탈로그.
 ///
@@ -414,6 +416,27 @@ class OloidGallery extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 child: _GlassDemo(),
+              ),
+              OloidSettingRow(
+                icon: FontAwesomeIcons.wandMagicSparkles,
+                title: '떠 있는 입력창과 하단 바',
+                subtitle: '그라데이션 배경, 밑줄 탭, 늘어나는 입력창',
+                onTap: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => const OloidFloatingDemoPage(),
+                  ),
+                ),
+              ),
+              const OloidSectionHeader('로그인 버튼'),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  spacing: OloidSpacing.s2,
+                  children: [
+                    OloidAppleLoginButton(onPressed: () {}),
+                    OloidGoogleLoginButton(onPressed: () {}),
+                  ],
+                ),
               ),
               const OloidSectionHeader('AI 답변과 제안'),
               Padding(

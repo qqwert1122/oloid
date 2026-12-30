@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'oloid'
-  s.version          = '0.8.2'
+  s.version          = '0.9.0'
   s.summary          = 'LuceForge 앱 공용 Flutter 디자인 시스템'
   s.homepage         = 'https://github.com/qqwert1122/oloid'
   s.license          = { :file => '../LICENSE' }

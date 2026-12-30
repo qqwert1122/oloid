@@ -30,6 +30,12 @@ public final class OloidPlugin: NSObject, FlutterPlugin {
     registrar.register(
       OloidGlassTabBarFactory(messenger: messenger),
       withId: OloidGlassTabBarFactory.viewType)
+    registrar.register(
+      OloidGlassPillTabBarFactory(registrar: registrar),
+      withId: OloidGlassPillTabBarFactory.viewType,
+      // 탭 누르기를 Flutter가 늦추거나 막으면 탭이 선택되지 않는다.
+      gestureRecognizersBlockingPolicy:
+        FlutterPlatformViewGestureRecognizersBlockingPolicyDoNotBlockGesture)
   }
 }
 

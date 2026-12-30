@@ -1,3 +1,14 @@
+## 0.9.0
+
+**추가**
+
+* `OloidGradientBackground`, `OloidGradient`: 책탑의 메쉬 그라데이션 배경 다섯 가지.
+* `OloidUnderlineTabBar`: 책탑의 밑줄 탭.
+* `OloidGlassInput`, `OloidInputAction`: 두 줄이 되면 넓어지는 리퀴드 글래스 입력창. memoaid 홈 입력창의 동작이다.
+* `OloidGlassPillTabBar`, `OloidBottomFade`, `OloidAboveBottomBar`: memoaid의 하단 바. iOS 26에서는 알약이 유리로 바뀌며 옮겨 간다.
+* `OloidAppleLoginButton`, `OloidGoogleLoginButton`, `OloidGoogleLogo`.
+* 갤러리에 위 컴포넌트를 함께 보는 화면을 넣었다.
+
 ## 0.8.2
 
 * 키보드가 올라오면 `heightFactor`를 준 시트가 화면 맨 위까지 커져 상단 바가 Dynamic Island에 가리던 문제를 고쳤다. 시트는 상태 바 아래에서 멈춘다.
