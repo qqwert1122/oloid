@@ -134,7 +134,7 @@ void main() {
     expect(dismissed, 0);
     final gesture = await tester.startGesture(const Offset(200, 200));
     await gesture.moveBy(const Offset(0, 30));
-    await gesture.moveBy(const Offset(0, 100));
+    await gesture.moveBy(const Offset(0, 160));
     await tester.pump();
     expect(tester.getTopLeft(find.text('body')), position);
     expect(dismissed, 0);

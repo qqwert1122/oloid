@@ -86,4 +86,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('제목'), findsNothing);
   });
+
+  testWidgets('스크롤이 없는 짧은 본문도 따라 내려오고 놓으면 닫힌다', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: OloidTheme.light(),
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => OloidConfirmSheet.show(
+              context,
+              title: '삭제할까요?',
+              confirmText: '삭제',
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final title = tester.getTopLeft(find.text('삭제할까요?'));
+    final handle = tester.getTopLeft(find.byType(OloidDragHandle));
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.text('삭제할까요?')),
+    );
+    await gesture.moveBy(const Offset(0, 30));
+    await gesture.moveBy(const Offset(0, 60));
+    await tester.pump();
+    expect(
+      tester.getTopLeft(find.text('삭제할까요?')).dy,
+      greaterThan(title.dy + 20),
+    );
+    expect(tester.getTopLeft(find.byType(OloidDragHandle)), handle);
+    await gesture.moveBy(const Offset(0, 100));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('삭제할까요?'), findsNothing);
+  });
 }

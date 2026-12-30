@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -88,13 +89,42 @@ class OloidSheetDragRegion extends StatelessWidget {
 class _SheetDragScope extends InheritedWidget {
   const _SheetDragScope({
     required this.onHandlePointerDown,
+    required this.bodyShift,
     required super.child,
   });
 
   final ValueChanged<int> onHandlePointerDown;
 
+  /// 스크롤이 없는 본문이 손가락을 따라 내려온 거리.
+  final ValueListenable<double> bodyShift;
+
   @override
   bool updateShouldNotify(_SheetDragScope oldWidget) => false;
+}
+
+/// 스크롤이 없는 짧은 본문도 당기면 손가락을 따라 내려오게 한다.
+///
+/// 스크롤 본문은 스스로 바운스하므로 여기서는 움직이지 않는다.
+class OloidSheetBodyFollower extends StatelessWidget {
+  const OloidSheetBodyFollower({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final shift = context
+        .dependOnInheritedWidgetOfExactType<_SheetDragScope>()
+        ?.bodyShift;
+    if (shift == null) return child;
+    return ValueListenableBuilder<double>(
+      valueListenable: shift,
+      child: child,
+      builder: (_, value, child) => ClipRect(
+        clipBehavior: value > 0 ? Clip.hardEdge : Clip.none,
+        child: Transform.translate(offset: Offset(0, value), child: child),
+      ),
+    );
+  }
 }
 
 /// 상단 영역 또는 본문의 스크롤 맨 위에서 아래로 당겨 닫는 공통 동작.
@@ -137,6 +167,10 @@ class _OloidSheetDismissibleState extends State<OloidSheetDismissible>
   late final AnimationController _offset = AnimationController.unbounded(
     vsync: this,
   )..addListener(_publishProgress);
+  final _bodyShift = ValueNotifier<double>(0);
+
+  /// 스크롤 알림이 아니라 수직 드래그로 본문을 당기는 중인지.
+  bool _plainBodyDrag = false;
   VelocityTracker? _velocity;
   int? _pointer;
   int? _handlePointer;
@@ -156,6 +190,7 @@ class _OloidSheetDismissibleState extends State<OloidSheetDismissible>
   }
 
   void _publishProgress() {
+    _bodyShift.value = _plainBodyDrag ? _offset.value : 0;
     final height = MediaQuery.sizeOf(context).height;
     final progress = _fromHandle
         ? (_offset.value / (height * 0.5)).clamp(0.0, 1.0)
@@ -176,11 +211,18 @@ class _OloidSheetDismissibleState extends State<OloidSheetDismissible>
   @override
   void dispose() {
     _offset.dispose();
+    _bodyShift.dispose();
     super.dispose();
   }
 
   void _update(double delta) {
     _setDistance(_offset.value + delta);
+  }
+
+  void _dragBy(double delta) {
+    _plainBodyDrag = !_fromHandle;
+    // 짧은 본문도 바운스 스크롤과 같은 저항으로 당겨지게 한다.
+    _update(_plainBodyDrag ? delta * 0.52 : delta);
   }
 
   void _setDistance(double distance) {
@@ -227,7 +269,16 @@ class _OloidSheetDismissibleState extends State<OloidSheetDismissible>
         );
       } else {
         // 본문 당기기는 시트를 고정한다. 놓은 뒤에는 경로의 닫기 전환만 쓴다.
-        _offset.value = 0;
+        // 짧은 본문은 제자리로 부드럽게 돌아간다.
+        if (_plainBodyDrag) {
+          _offset.animateTo(
+            0,
+            duration: OloidMotion.fast,
+            curve: OloidMotion.enter,
+          );
+        } else {
+          _offset.value = 0;
+        }
       }
       if (widget.onDismiss case final onDismiss?) {
         await onDismiss();
@@ -297,6 +348,7 @@ class _OloidSheetDismissibleState extends State<OloidSheetDismissible>
       onPointerDown: (event) {
         if (_pointer != null) return;
         _pointerCancelled = false;
+        _plainBodyDrag = false;
         _hasLiveExtent = false;
         _fromHandle = _handlePointer == event.pointer;
         _handlePointer = null;
@@ -326,13 +378,14 @@ class _OloidSheetDismissibleState extends State<OloidSheetDismissible>
       },
       child: _SheetDragScope(
         onHandlePointerDown: (pointer) => _handlePointer = pointer,
+        bodyShift: _bodyShift,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           // 당겨 닫기는 화면 읽기 동작이 아니다(닫기 버튼이 따로 있다). semantics에
           // 넣으면 스크롤 액션이 붙은 노드 하나로 본문의 글과 입력창이 합쳐진다.
           excludeFromSemantics: true,
           onVerticalDragUpdate: widget.enabled
-              ? (d) => _update(d.delta.dy)
+              ? (d) => _dragBy(d.delta.dy)
               : null,
           onVerticalDragEnd: widget.enabled
               ? (d) => _finish(d.primaryVelocity ?? 0)
@@ -370,7 +423,7 @@ class _OloidSheetDismissibleState extends State<OloidSheetDismissible>
                         offset: Offset(0, translation),
                         child: child!,
                       ),
-                      if (!_fromHandle && distance > 0)
+                      if (!_fromHandle && !_dismissing && distance > 0)
                         Positioned(
                           top: widget.indicatorInside ? null : translation - 58,
                           bottom: widget.indicatorInside
@@ -385,17 +438,9 @@ class _OloidSheetDismissibleState extends State<OloidSheetDismissible>
                           right: 0,
                           child: IgnorePointer(
                             child: Center(
-                              child: Opacity(
-                                opacity: _dismissing
-                                    ? (1 - (distance - threshold) / 180).clamp(
-                                        0.0,
-                                        1.0,
-                                      )
-                                    : 1,
-                                child: OloidSheetPullIndicator(
-                                  progress: progress,
-                                  icon: widget.indicatorIcon,
-                                ),
+                              child: OloidSheetPullIndicator(
+                                progress: progress,
+                                icon: widget.indicatorIcon,
                               ),
                             ),
                           ),

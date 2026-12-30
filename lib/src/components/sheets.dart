@@ -262,7 +262,7 @@ Future<T?> showOloidBottomSheet<T>(
               actions: actions,
               closeTooltip: closeTooltip,
             ),
-          Flexible(child: builder(context)),
+          Flexible(child: OloidSheetBodyFollower(child: builder(context))),
         ],
       );
       if (heightFactor != null) {
@@ -325,7 +325,10 @@ class OloidDialogSheet extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [const OloidDragHandle(), child],
+              children: [
+                const OloidDragHandle(),
+                OloidSheetBodyFollower(child: child),
+              ],
             ),
           ),
         ),

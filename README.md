@@ -27,7 +27,7 @@ dependencies:
   oloid:
     git:
       url: https://github.com/qqwert1122/oloid.git
-      ref: v0.8.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
+      ref: v0.8.1   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
 ```
 
 Xcode Cloud와 GitHub Actions는 앱 저장소만 clone하므로 `path:` 의존성으로는 CI 빌드가 깨진다. CI에서 받을 수 있게 반드시 git 의존성으로 둔다.
@@ -309,7 +309,7 @@ OloidAiAnswerCard(
 
 Oloid 시트는 모두 기본으로 당겨 닫기를 제공한다. 시작한 곳에 따라 두 가지로 움직인다.
 
-- **본문을 당기면** memoaid처럼 시트는 그대로 있고 본문이 손가락을 따라 내려온다. 아래쪽 중앙의 원형 표시가 진행률만큼 차고, 임계값(120px)에 닿으면 중간 세기 햅틱이 울린다. 넘겨서 놓으면 닫히고, 손을 되돌리면 진행률도 줄어 닫히지 않는다.
+- **본문을 당기면** memoaid처럼 시트는 그대로 있고 본문이 손가락을 따라 내려온다. 아래쪽 중앙의 원형 표시가 진행률만큼 차고, 임계값(72px)에 닿으면 중간 세기 햅틱이 울린다. 넘겨서 놓으면 닫히고, 손을 되돌리면 진행률도 줄어 닫히지 않는다.
 - **손잡이나 상단 바를 끌면** 시트가 손가락을 따라 내려오고 뒤 배경이 함께 밝아진다. 진행 표시는 없다. 충분히 내리거나 빠르게 튕기면 닫힌다.
 
 시스템이 터치를 취소하면(전화, 알림 센터 등) 임계값을 넘었더라도 닫지 않는다. `enableDrag: false`로 이 동작을 끄고, 바깥 영역 탭 닫기는 `isDismissible: false`로 따로 끌 수 있다.
@@ -322,7 +322,7 @@ showOloidBottomSheet<void>(
 );
 ```
 
-직접 만든 스크롤 본문에는 아래 physics를 권장한다. 본문이 짧아도 당겨 닫기를 사용할 수 있다.
+직접 만든 시트에는 `OloidPullDownDismissSheetBody`를 씌운다. 스크롤 본문은 저절로 따라 내려오고, 스크롤이 없는 본문은 움직일 부분을 `OloidSheetBodyFollower`로 감싼다.
 
 ```dart
 OloidPullDownDismissSheetBody(
