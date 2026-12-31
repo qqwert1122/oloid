@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../components/ai_card.dart';
+import '../components/app_info_section.dart';
 import '../components/ai_sparkle_icon.dart';
 import '../components/button.dart';
 import '../components/calendar_picker.dart';
@@ -426,6 +427,14 @@ class OloidGallery extends StatelessWidget {
                     builder: (_) => const OloidFloatingDemoPage(),
                   ),
                 ),
+              ),
+              OloidAppInfoSection(
+                analyticsEnabled: true,
+                onAnalyticsChanged: (_) {},
+                onReview: () {},
+                onContact: () {},
+                onTerms: () {},
+                onPrivacy: () {},
               ),
               const OloidSectionHeader('로그인 버튼'),
               Padding(

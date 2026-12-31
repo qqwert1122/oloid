@@ -27,7 +27,7 @@ dependencies:
   oloid:
     git:
       url: https://github.com/qqwert1122/oloid.git
-      ref: v0.9.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
+      ref: v0.10.0   # 태그로 고정한다. main을 쓰면 빌드마다 결과가 달라질 수 있다.
 ```
 
 Xcode Cloud와 GitHub Actions는 앱 저장소만 clone하므로 `path:` 의존성으로는 CI 빌드가 깨진다. CI에서 받을 수 있게 반드시 git 의존성으로 둔다.
@@ -118,6 +118,8 @@ Container(
 | `OloidChip.tag('카페')` / `.person('민지')` / `.location('성수동')` / `OloidChip(label:, color:)` | 메타데이터 |
 | `OloidPanel(child:)` | stat card 같은 독립된 정보 덩어리 |
 | `OloidSectionHeader('알림')`, `OloidSettingRow(icon:, title:, subtitle:, trailing:, onTap:, padding:)` | 설정 화면. 스위치 줄은 `trailing: Switch.adaptive(...)`, 패널 안에서는 `padding`의 좌우를 0으로 |
+| `OloidAppInfoSection(onReview:, onContact:, onTerms:, onPrivacy:, onAnalyticsChanged:)` | 설정 화면마다 들어가는 항목 묶음. 콜백을 준 항목만 나오고 버전은 늘 나온다. 문구는 `labels`로 바꾼다 |
+| `OloidVersionRow()` | 설치된 앱의 실제 버전. 코드에 버전을 적지 않는다 |
 | `OloidButton(label:, onPressed:, variant:, icon:, dense:)` | primary / tonal(옅은 브랜드색, 보조 액션) / secondary / destructive. `dense`는 패널 안 40px 높이 |
 | `OloidConfirmSheet.show(...)` → `bool?` | 삭제·수정 전 확인. 기본으로 아래로 당겨 닫기 지원 |
 | `OloidInfoSheet.show(...)` | 안내 + 확인 버튼. 기본으로 아래로 당겨 닫기 지원 |

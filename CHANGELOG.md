@@ -1,3 +1,9 @@
+## 0.10.0
+
+* `OloidAppInfoSection`: 설정 화면마다 들어가는 사용 통계, 별점, 문의하기, 이용약관, 개인정보처리방침, 버전 묶음.
+* `OloidVersionRow`: 설치된 앱의 실제 버전을 보여 주는 줄. `pubspec.yaml`의 버전을 올리면 함께 바뀐다.
+* `package_info_plus`를 의존성에 추가했다.
+
 ## 0.9.0
 
 **추가**

@@ -1,6 +1,6 @@
 name: oloid
 description: "Oloid — LuceForge 앱 공용 디자인 시스템. memoaid의 토큰·테마·컴포넌트를 기준으로 한다."
-version: 0.9.0
+version: 0.10.0
 publish_to: 'none'
 
 environment:
@@ -15,6 +15,7 @@ dependencies:
   photo_view: ^0.15.0
   dropdown_button2: ^2.3.9
   table_calendar: ^3.1.2
+  package_info_plus: ">=9.0.0 <11.0.0"
 
 dev_dependencies:
   flutter_test:

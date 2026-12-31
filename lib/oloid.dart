@@ -6,6 +6,7 @@ library;
 
 export 'src/components/ai_card.dart';
 export 'src/components/ai_sparkle_icon.dart';
+export 'src/components/app_info_section.dart';
 export 'src/components/button.dart';
 export 'src/components/calendar_picker.dart';
 export 'src/components/dropdown_menu.dart';
