@@ -69,7 +69,12 @@ void main() {
     await tester.pumpWidget(bar(null));
     expect(find.byIcon(FontAwesomeIcons.plus.data), findsNothing);
     await tester.pumpWidget(bar(() {}));
-    expect(find.byIcon(FontAwesomeIcons.plus.data), findsOneWidget);
+    final plus = find.byIcon(FontAwesomeIcons.plus.data);
+    expect(plus, findsOneWidget);
+    // 버튼을 가득 채우면 글리프가 왼쪽 위에 그려진다.
+    expect(tester.getSize(plus).width, lessThan(OloidGlassTabBar.barHeight));
+    final button = find.ancestor(of: plus, matching: find.byType(InkWell));
+    expect(tester.getCenter(plus), tester.getCenter(button));
   });
 
   testWidgets('시트가 덮으면 뒤 화면의 네이티브 유리를 끈다', (tester) async {

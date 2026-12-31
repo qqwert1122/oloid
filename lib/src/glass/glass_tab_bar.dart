@@ -212,10 +212,13 @@ class _OloidGlassTabBarState extends State<OloidGlassTabBar> {
                   child: SizedBox(
                     width: height,
                     height: height,
-                    child: FaIcon(
-                      FontAwesomeIcons.plus,
-                      color: Colors.white,
-                      size: 22,
+                    // FaIcon은 스스로 가운데에 놓이지 않는다.
+                    child: const Center(
+                      child: FaIcon(
+                        FontAwesomeIcons.plus,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                     ),
                   ),
                 ),
